@@ -25,7 +25,7 @@ DX, DY = 62, 64  # node distance by sort order, level distance
 NW, NH = 54, 34  # node box
 GAP = 20  # space between the parts of a result
 LH = 18  # code line height
-CLASS = {"": "bx", "before": "bxa", "after": "bxw", "mid": "bxh"}
+CLASS = {"": "bx", "before": "bxa", "after": "bxw", "mid": "bxh", "skip": "bxg"}
 
 
 def load(path):
@@ -36,6 +36,19 @@ def load(path):
     for f in trace["frames"]:
         f["stack"] = f.get("stack") or []
         f["cur"] = f.get("cur") or []
+    trace["stacklabel"] = trace.get("stacklabel") or "call stack"
+    # parked nodes: two levels below the deepest node of the final treap
+    trace["parklevel"] = 0
+    if any(f.get("park") for f in trace["frames"]):
+        last = trace["frames"][-1]["ptr"]
+        kids = {c for l, r in last.values() for c in (l, r) if c}
+        roots = [i for i in last if i not in kids]
+
+        def depth(i):
+            l, r = last[i]
+            return 1 + max(depth(l) if l else -1, depth(r) if r else -1)
+
+        trace["parklevel"] = max(depth(r) for r in roots) + 2
     return trace
 
 
@@ -44,8 +57,11 @@ def load(path):
 
 def func_source(path, fn):
     """All lines of func fn in the Go file, with its doc comment, as is."""
+    import re
+
     lines = open(path).read().split("\n")
-    start = next(i for i, l in enumerate(lines) if l.startswith(f"func {fn}["))
+    pat = re.compile(rf"^func (\([^)]*\) )?{fn}[\[(]")
+    start = next(i for i, l in enumerate(lines) if pat.match(l))
     end = next(i for i in range(start, len(lines)) if lines[i] == "}")
     # the doc comment above
     doc = start
@@ -94,7 +110,7 @@ def layout(trace):
     rank = {n["id"]: i for i, n in enumerate(order)}
     ids = [n["id"] for n in order]
 
-    pos, prev_y, prev_parent = [], {}, {}
+    pos, prev_y, prev_parent, prev_park = [], {}, {}, set()
     for f in trace["frames"]:
         parents = {}
         for p in ids:
@@ -125,16 +141,21 @@ def layout(trace):
             for c in kids.get(n, []):
                 walk(c, level + 1, part[n])
 
-        for r in [i for i in ids if i not in parent]:
-            base = 0 if result else prev_y.get(r, 0)
+        park = set(f.get("park") or [])
+        for r in [i for i in ids if i not in parent and i not in park]:
+            # a detached root stays where it was; the result, and a node
+            # just taken from the parked ones, start at the top
+            base = 0 if result or r in prev_park else prev_y.get(r, 0)
             walk(r, base, part.get(r, 0))
+        for r in park:
+            y[r] = trace["parklevel"]
 
         fp = {}
         for n in ids:
             gap = GAP * part.get(n, 0) if result else 0
             fp[n] = (DX * rank[n] + gap, DY * y[n])
         pos.append(fp)
-        prev_y, prev_parent = y, parent
+        prev_y, prev_parent, prev_park = y, parent, park
     return ids, pos
 
 
@@ -292,7 +313,7 @@ class Picture:
         def draw(i, f):
             if not f["stack"]:
                 return []
-            els = [f'<text class="ts" x="{x}" y="{y}">call stack</text>']
+            els = [f'<text class="ts" x="{x}" y="{y}">{escape(self.trace["stacklabel"])}</text>']
             for d, s in enumerate(f["stack"]):
                 els.append(f'<text class="tm" x="{x + 14 * d}" y="{y + 18 * (d + 1)}">{escape(s)}</text>')
             return els

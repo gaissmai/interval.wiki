@@ -12,6 +12,7 @@ of the page is written by hand. The texts of the steps are in
 tools/steps/FN.md, one block per step, separated by lines with %%.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -74,6 +75,21 @@ algorithm("join", "write.go", "Split-and-Join.md")
 for fn in ("insert", "remove", "union"):
     code_block(fn, "write.go", "Split-and-Join.md")
 
+code_block("recalc", "node.go", "Augmentation.md")
+
+algorithm("build", "write.go", "Building-in-Linear-Time.md")
+code_block("New", "tree.go", "Building-in-Linear-Time.md")
+
+code_block("writable", "write.go", "Persistence-and-Transactions.md")
+
+dump = json.load(open(os.path.join(data, "dump.json")))
+replace_block("Testing-a-Treap.md", "dump output", "```text\n" + dump.rstrip() + "\n```")
+
+algorithm("lookup", "query.go", "Queries-Step-by-Step.md")
+for fn in ("lookupOuter", "overlaps", "supersets"):
+    code_block(fn, "query.go", "Queries-Step-by-Step.md")
+
 # the pictures of chapters 1 to 4
 here = os.path.dirname(os.path.abspath(__file__))
-subprocess.run([sys.executable, os.path.join(here, "gen_ch01_04.py"), os.path.join(data, "example.json"), images], check=True)
+for script, inp in (("gen_ch01_04.py", "example.json"), ("gen_ch06.py", "example.json"), ("gen_ch09.py", "persist.json")):
+    subprocess.run([sys.executable, os.path.join(here, script), os.path.join(data, inp), images], check=True)

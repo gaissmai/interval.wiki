@@ -154,14 +154,16 @@ type wkFrame struct {
 	Color   map[string]string    `json:"color"`   // color per node
 	Caption string               `json:"caption"` // one line for the animation
 	Result  [][2]string          `json:"result,omitempty"`
+	Park    []string             `json:"park,omitempty"` // nodes drawn below the treap
 }
 
 type wkTracer struct {
-	fn     string // the traced function
-	all    []*wkNodeT
-	stack  []string
-	color  map[string]string
-	frames []wkFrame
+	fn         string // the traced function
+	stackLabel string // heading of the stack, default "call stack"
+	all        []*wkNodeT
+	stack      []string
+	color      map[string]string
+	frames     []wkFrame
 }
 
 func (t *wkTracer) snap(caption string, lines string, cur ...*wkNodeT) {
@@ -220,9 +222,10 @@ func (t *wkTracer) pop()             { t.stack = t.stack[:len(t.stack)-1] }
 
 func (t *wkTracer) write(tb *testing.T, name string, legend [][2]string, title string) {
 	wkWrite(tb, name, map[string]any{
-		"fn":     t.fn,
-		"title":  title,
-		"legend": legend,
+		"fn":         t.fn,
+		"stacklabel": t.stackLabel,
+		"title":      title,
+		"legend":     legend,
 		"nodes": func() (ns []map[string]any) {
 			for _, n := range t.all {
 				ns = append(ns, map[string]any{"id": wkID(n), "lo": n.lo.Lo, "hi": n.hi.Lo, "prio": n.prio})
@@ -394,4 +397,261 @@ func TestWikiJoin(t *testing.T) {
 	}
 	tr.write(t, "join.json", [][2]string{{"before", "treap a"}, {"after", "treap b"}},
 		"join(a, b), the parts of the split without the key")
+}
+
+// ---- lookup ----
+
+// traceLookup is lookup with snapshots; it marks the visited nodes, the
+// subtrees skipped by maxHi, and the result.
+func (t *wkTracer) traceLookup(n *wkNodeT, lo, hi Uint128) *wkNodeT {
+	t.push(fmt.Sprintf("lookup(n = %s)", wkKey(n)))
+	defer t.pop()
+	for n != nil {
+		t.color[wkID(n)] = "before"
+		if less(n.maxHi, hi) {
+			t.paint(n, "skip")
+			t.snap(fmt.Sprintf("maxHi of %s is %d < %d: no interval in this subtree reaches %d, skip it", wkKey(n), n.maxHi.Lo, hi.Lo, hi.Lo),
+				"if less(n.maxHi, hi) {\nreturn nil", n)
+			return nil
+		}
+		t.snap(fmt.Sprintf("maxHi of %s is %d >= %d: an interval below may cover q", wkKey(n), n.maxHi.Lo, hi.Lo),
+			"if less(n.maxHi, hi) {", n)
+
+		c := cmpKey(n.lo, n.hi, lo, hi)
+		if c > 0 {
+			t.snap(fmt.Sprintf("%s sorts after q: it and its right subtree can't cover q, go left", wkKey(n)),
+				"if c > 0 {", n)
+			n = n.left
+			continue
+		}
+		if c == 0 {
+			t.color[wkID(n)] = "mid"
+			t.snap(fmt.Sprintf("%s is q itself: it covers q, and nothing after it can", wkKey(n)), "if c == 0 {\nreturn n", n)
+			return n
+		}
+
+		t.snap(fmt.Sprintf("%s sorts before q: the right subtree sorts after it, search there first", wkKey(n)),
+			"if r := lookup(n.right, lo, hi); r != nil {", n, n.right)
+		if r := t.traceLookup(n.right, lo, hi); r != nil {
+			t.snap(fmt.Sprintf("the right subtree of %s found %s: that is the last covering interval", wkKey(n), wkKey(r)),
+				"if r := lookup(n.right, lo, hi); r != nil {\nreturn r", n, r)
+			return r
+		}
+		if n.covers(lo, hi) {
+			t.color[wkID(n)] = "mid"
+			t.snap(fmt.Sprintf("nothing in the right subtree, but %s covers q: it is the result", wkKey(n)),
+				"if n.covers(lo, hi) {\nreturn n", n)
+			return n
+		}
+		t.color[wkID(n)] = "after"
+		t.snap(fmt.Sprintf("nothing in the right subtree, and %s doesn't cover q: %d < %d", wkKey(n), n.hi.Lo, hi.Lo),
+			"if n.covers(lo, hi) {", n)
+		t.snap(fmt.Sprintf("only the left subtree of %s is left, it sorts before %s", wkKey(n), wkKey(n)),
+			"n = n.left\n}\nreturn nil", n, n.left)
+		n = n.left
+	}
+	return nil
+}
+
+var wkLookupQ = [2]uint64{91, 93}
+
+func TestWikiLookup(t *testing.T) {
+	lo, hi := Uint128{0, wkLookupQ[0]}, Uint128{0, wkLookupQ[1]}
+	root, all := wkBuild(wkExample)
+	want := lookup(root, lo, hi)
+
+	tr := &wkTracer{fn: "lookup", all: all, color: map[string]string{}}
+	tr.snap(fmt.Sprintf("Lookup of q = [%d, %d]: the last interval in sort order that covers q", lo.Lo, hi.Lo), "func lookup", root)
+	got := tr.traceLookup(root, lo, hi)
+	tr.snap(fmt.Sprintf("the result is %s; the left subtree of the root was never visited", wkKey(got)), "func lookup")
+	tr.frames[len(tr.frames)-1].Result = [][2]string{{"result", wkID(got)}}
+
+	if got != want {
+		t.Fatalf("traced lookup found %s, lookup %s", wkKey(got), wkKey(want))
+	}
+	tr.write(t, "lookup.json", [][2]string{{"before", "visited"}, {"after", "visited, doesn't cover q"}, {"skip", "skipped by maxHi"}, {"mid", "result"}},
+		fmt.Sprintf("lookup(n, lo, hi) for q = [%d, %d]", lo.Lo, hi.Lo))
+}
+
+// ---- build ----
+
+// traceBuild is build with snapshots. The stack shows the spine; the
+// nodes not built yet are parked below the treap.
+func (t *wkTracer) traceBuild(ns []*wkNodeT) *wkNodeT {
+	park := map[string]bool{}
+	for _, n := range ns {
+		park[wkID(n)] = true
+		t.color[wkID(n)] = "skip"
+	}
+	spineKeys := func(spine []*wkNodeT) []string {
+		var out []string
+		for _, s := range spine {
+			out = append(out, wkKey(s))
+		}
+		return out
+	}
+	// snap colors the spine, the new node fresh and the parked nodes
+	snap := func(spine []*wkNodeT, fresh *wkNodeT, caption, lines string, cur ...*wkNodeT) {
+		for _, n := range ns {
+			if !park[wkID(n)] {
+				t.color[wkID(n)] = ""
+			}
+		}
+		for _, s := range spine {
+			t.color[wkID(s)] = "before"
+		}
+		if fresh != nil {
+			t.color[wkID(fresh)] = "mid"
+		}
+		t.stack = spineKeys(spine)
+		t.snap(caption, lines, cur...)
+		f := &t.frames[len(t.frames)-1]
+		for _, n := range ns {
+			if park[wkID(n)] {
+				f.Park = append(f.Park, wkID(n))
+			}
+		}
+	}
+
+	spine := make([]*wkNodeT, 0, 64)
+	snap(spine, nil, "the nodes arrive in sort order, none is built yet; the spine is empty", "func build")
+	for _, n := range ns {
+		park[wkID(n)] = false
+		var last *wkNodeT
+		var popped []string
+		for len(spine) > 0 && above(n, spine[len(spine)-1]) {
+			last = spine[len(spine)-1]
+			spine = spine[:len(spine)-1]
+			popped = append(popped, wkKey(last))
+		}
+		if last != nil {
+			snap(spine, n, fmt.Sprintf("%s has a higher priority than the end of the spine: pop %s", wkKey(n), joinKeys(popped)),
+				"for len(spine) > 0 && above(n, spine[len(spine)-1]) {\nlast = spine[len(spine)-1]\nspine = spine[:len(spine)-1]", n, last)
+		}
+		n.left = last
+		if len(spine) > 0 {
+			spine[len(spine)-1].right = n
+		}
+		spine = append(spine, n)
+		var caption string
+		switch {
+		case last != nil && len(spine) > 1:
+			caption = fmt.Sprintf("%s takes %s as its left child and becomes the right child of %s", wkKey(n), wkKey(last), wkKey(spine[len(spine)-2]))
+		case last != nil:
+			caption = fmt.Sprintf("%s takes %s as its left child and becomes the new root", wkKey(n), wkKey(last))
+		case len(spine) > 1:
+			caption = fmt.Sprintf("%s has a lower priority than %s: it becomes its right child", wkKey(n), wkKey(spine[len(spine)-2]))
+		default:
+			caption = fmt.Sprintf("%s is the first node: the root, and the whole spine", wkKey(n))
+		}
+		snap(spine, n, caption, "n.left = last\nif len(spine) > 0 {\nspine[len(spine)-1].right = n\n}\nspine = append(spine, n)", n)
+	}
+	root := spine[0]
+	recalcAll(root)
+	snap(spine, nil, "all nodes are built; recalcAll sets maxHi and count, children before parents", "root := spine[0]\nrecalcAll(root)", root)
+	return root
+}
+
+func joinKeys(ks []string) string {
+	out := ""
+	for i, k := range ks {
+		if i > 0 {
+			out += ", "
+		}
+		out += k
+	}
+	return out
+}
+
+func TestWikiBuild(t *testing.T) {
+	leaves := func() []*wkNodeT {
+		var ns []*wkNodeT
+		for _, s := range wkExample {
+			ns = append(ns, wkLeaf(s))
+		}
+		return ns // wkExample is in sort order
+	}
+	want := build(leaves())
+
+	ns := leaves()
+	tr := &wkTracer{fn: "build", stackLabel: "spine, root first", all: ns, color: map[string]string{}}
+	got := tr.traceBuild(ns)
+	tr.snap("the result: the same treap that the inserts give, built without a single search", "func build")
+	tr.frames[len(tr.frames)-1].Result = [][2]string{{"result", wkID(got)}}
+
+	if wkShape(got) != wkShape(want) {
+		t.Fatalf("traced build differs from build:\n%s\n%s", wkShape(got), wkShape(want))
+	}
+	if r, _ := wkBuild(wkExample); wkShape(got) != wkShape(r) {
+		t.Fatalf("build differs from the inserts:\n%s\n%s", wkShape(got), wkShape(r))
+	}
+	tr.write(t, "build.json", [][2]string{{"before", "on the spine"}, {"mid", "new node"}, {"skip", "not built yet"}},
+		"build(ns): the example treap from its nodes in sort order")
+}
+
+// ---- persistence ----
+
+// TestWikiPersist exports the example treap and a persistent insert into
+// it: which nodes of the new version are copies, which are shared with
+// the old one.
+func TestWikiPersist(t *testing.T) {
+	old, _ := wkBuild(wkExample)
+	before := wkShape(old)
+	oldNodes := map[*wkNodeT]bool{}
+	var walk func(n *wkNodeT)
+	walk = func(n *wkNodeT) {
+		if n != nil {
+			oldNodes[n] = true
+			walk(n.left)
+			walk(n.right)
+		}
+	}
+	walk(old)
+
+	fresh := wkLeaf(wkSpec{60, 65, 45})
+	nu := insert(old, fresh, writer[struct{}]{persist: true})
+	if wkShape(old) != before {
+		t.Fatal("the persistent insert changed the old version")
+	}
+
+	kind := map[string]string{}
+	var mark func(n *wkNodeT)
+	mark = func(n *wkNodeT) {
+		if n == nil {
+			return
+		}
+		switch {
+		case n == fresh:
+			kind[wkID(n)] = "new"
+		case oldNodes[n]:
+			kind[wkID(n)] = "shared"
+			return // all below is shared too
+		default:
+			kind[wkID(n)] = "copy"
+		}
+		mark(n.left)
+		mark(n.right)
+	}
+	mark(nu)
+
+	wkWrite(t, "persist.json", map[string]any{
+		"old":  map[string]any{"root": wkID(old), "nodes": wkNodes(old)},
+		"new":  map[string]any{"root": wkID(nu), "nodes": wkNodes(nu)},
+		"kind": kind,
+	})
+}
+
+// ---- dump ----
+
+// TestWikiDump exports the dump of the example treap, with its fixed
+// priorities, for chapter 10.
+func TestWikiDump(t *testing.T) {
+	var root *node[ival]
+	for _, s := range wkExample {
+		it := mk(0, s.lo, s.hi)
+		n := &node[ival]{lo: it.lo, hi: it.hi, maxHi: it.hi, prio: s.prio, count: 1, item: it}
+		root = insert(root, n, writer[ival]{})
+	}
+	tree := &Tree[ival]{roots: []*node[ival]{root}}
+	wkWrite(t, "dump.json", tree.dumpString(dumpOptions[ival]{}))
 }
