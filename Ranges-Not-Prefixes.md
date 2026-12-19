@@ -46,7 +46,15 @@ But even a small range falls apart into several prefixes:
 
 ![A range split into six prefixes](images/range-as-prefixes.svg)
 
-In the worst case a range takes 62 prefixes for IPv4 and 254 for IPv6.
+How many prefixes can a single range take? The worst case is a range that
+misses one address at each end of the address space, like
+`0.0.0.1-255.255.255.254`. From its first address up to the middle of the
+address space the prefixes grow, `0.0.0.1/32`, `0.0.0.2/31`,
+`0.0.0.4/30`, up to `64.0.0.0/2`, and from the middle to the last address
+they shrink again, `128.0.0.0/2` down to `255.255.255.254/32`: 31
+prefixes on each side. In general, a range of w-bit addresses takes at
+most 2w − 2 prefixes, so **62 for IPv4 and 254 for IPv6**.
+
 And the prefixes are only the first problem:
 
 - A lookup in the prefix table returns a **piece**, say `10.0.0.32/27`,
