@@ -1,24 +1,36 @@
 # Tools for the wiki pictures
 
-The animations are generated from the code of interval, so they can be
-renewed when the code changes.
+The pictures of the treaps and of the algorithms are generated from the
+code of interval, so they can be renewed when the code changes.
 
-## split
+- `wiki_test.go` is copied into a checkout of interval. It builds the
+  example treap with the real `insert`, and records traces of the
+  algorithms with copies that take a snapshot at every step. Every test
+  checks that its copy gives exactly the same treaps as the real
+  algorithm; if the code changes, the test fails until the copy follows.
+  The output is JSON.
+- `gen_wiki.py` renders the pictures from the JSON, and writes the
+  generated parts of the pages: the code of the functions, read from the
+  Go files, and the step by step sections. The generated parts are
+  between `<!-- BEGIN generated: NAME -->` and `<!-- END generated: NAME -->`;
+  everything else in the pages is written by hand.
+- `steps/FN.md` holds the texts of the steps of the function FN, one block
+  per step, separated by lines with `%%`; the first line of a block is the
+  heading. `gen_wiki.py` stops if the number of blocks doesn't match the
+  number of steps in the trace.
+- `stepper.py` draws an algorithm from a trace: the animation with the
+  code panel, and one picture per step. `svgkit.py` holds the style and
+  small drawing helpers, `gen_ch01_04.py` draws the pictures of chapters
+  1 to 4.
 
-`trace_split_test.go` runs a copy of `split` that records every step on the
-example treap, and checks that the copy produces exactly the same treaps as
-the real `split`. `gen_split.py` renders the animation `images/split.svg`
-and one picture per step, `images/split-step-NN.svg`. The code panel is
-read from `write.go`, without its full-line comments.
-
-With the wiki and interval checked out side by side:
+With the wiki and interval checked out side by side, from the wiki:
 
 ```sh
-cp tools/trace_split_test.go ../interval/
-(cd ../interval && TRACE_OUT=/tmp/split.json go test -run TestTraceSplit . ; rm trace_split_test.go)
-python3 tools/gen_split.py /tmp/split.json ../interval/write.go images
+cp tools/wiki_test.go ../interval/
+(cd ../interval && mkdir -p /tmp/wiki && WIKI_OUT=/tmp/wiki go test -run TestWiki . ; rm wiki_test.go)
+python3 tools/gen_wiki.py /tmp/wiki ../interval .
 ```
 
-If `split` changes so much that a highlighted line can't be found any
-more, `gen_split.py` stops with the pattern that failed; then the copy of
-`split` in `trace_split_test.go` has to follow the change.
+A code line that a step highlights is found by a unique substring. If it
+can't be found any more, or matches twice, `gen_wiki.py` stops with the
+pattern that failed.
