@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 604" width="1080" height="604" role="img" aria-label="split of a treap at the key [45, 95], step 7 of 13">
+<title>split of a treap at the key [45, 95], step 7 of 13</title>
+
+<style>
+  .t  { font: 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tx { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .ts { font: 12px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
+  .tb { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tn { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tm { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; white-space: pre; }
+  .tmd { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8c959f; }
+  .ln { stroke: #59636e; stroke-width: 1.5; fill: none; }
+  .ac { stroke: #0969da; stroke-width: 3; fill: none; }
+  .bx { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+  .bxa { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .bxh { fill: #dafbe1; stroke: #1a7f37; stroke-width: 2; }
+  .bxw { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.5; }
+  .hl { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1; }
+  .pn { fill: none; stroke: #d0d7de; stroke-width: 1; }
+  @media (prefers-color-scheme: dark) {
+    .t, .tb, .tn, .tm { fill: #e6edf3; }
+    .ts, .tx, .tmd { fill: #9198a1; }
+    .ln { stroke: #9198a1; }
+    .ac { stroke: #4493f8; }
+    .bx { fill: #151b23; stroke: #6e7681; }
+    .bxa { fill: #0d2a4a; stroke: #4493f8; }
+    .bxh { fill: #12361f; stroke: #3fb950; }
+    .bxw { fill: #3b2e00; stroke: #d29922; }
+    .hl { fill: #3b2e00; stroke: #9a6700; }
+    .pn { stroke: #3d444d; }
+  }
+</style>
+
+<text class="tb" x="20" y="28">split(n, lo, hi) with the key [45, 95]</text>
+<line class="ln" x1="222.0" y1="113.0" x2="36.0" y2="143.0" opacity="1"></line>
+<line class="ln" x1="36.0" y1="177.0" x2="98.0" y2="207.0" opacity="1"></line>
+<line class="ln" x1="98.0" y1="241.0" x2="160.0" y2="271.0" opacity="1"></line>
+<line class="ln" x1="470.0" y1="177.0" x2="346.0" y2="207.0" opacity="1"></line>
+<line class="ln" x1="222.0" y1="113.0" x2="470.0" y2="143.0" opacity="1"></line>
+<line class="ln" x1="470.0" y1="177.0" x2="532.0" y2="207.0" opacity="1"></line>
+<g transform="translate(36.0,160.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">0–30</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
+<g transform="translate(98.0,224.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">5–20</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 20</text></g>
+<g transform="translate(160.0,288.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">10–15</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 15</text></g>
+<g transform="translate(222.0,96.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">22–40</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(284.0,288.0)"><rect class="bxa" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">25–30</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 30</text></g>
+<g transform="translate(346.0,224.0)"><rect class="bxh" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><rect class="ac" x="-31.0" y="-21.0" width="62" height="42" rx="9" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">45–95</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(408.0,288.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">50–55</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 55</text></g>
+<g transform="translate(470.0,160.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">70–90</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 95</text></g>
+<g transform="translate(532.0,224.0)"><rect class="bxw" x="-27.0" y="-17.0" width="54" height="34" rx="6" opacity="1"></rect><text class="tn" x="0" y="-2" text-anchor="middle">72–75</text><text class="tx" x="0" y="12" text-anchor="middle" opacity="1">maxHi 75</text></g>
+<rect class="pn" x="608" y="42" width="462" height="466" rx="6"/>
+<rect class="hl" x="612" width="454" rx="3" y="392.0" height="36.0"></rect>
+<text class="tm" x="640" y="64">func split[T any](n *node[T], lo, hi Uint128,</text>
+<text class="tmd" x="630" y="64" text-anchor="end">1</text>
+<text class="tm" x="640" y="82">        w writer[T]) (left, mid, right *node[T]) {</text>
+<text class="tmd" x="630" y="82" text-anchor="end">2</text>
+<text class="tm" x="640" y="100">    if n == nil {</text>
+<text class="tmd" x="630" y="100" text-anchor="end">3</text>
+<text class="tm" x="640" y="118">        return nil, nil, nil</text>
+<text class="tmd" x="630" y="118" text-anchor="end">4</text>
+<text class="tm" x="640" y="136">    }</text>
+<text class="tmd" x="630" y="136" text-anchor="end">5</text>
+<text class="tm" x="640" y="154"></text>
+<text class="tmd" x="630" y="154" text-anchor="end">6</text>
+<text class="tm" x="640" y="172">    n = w.writable(n)</text>
+<text class="tmd" x="630" y="172" text-anchor="end">7</text>
+<text class="tm" x="640" y="190">    switch c := cmpKey(n.lo, n.hi, lo, hi); {</text>
+<text class="tmd" x="630" y="190" text-anchor="end">8</text>
+<text class="tm" x="640" y="208">    case c &lt; 0:</text>
+<text class="tmd" x="630" y="208" text-anchor="end">9</text>
+<text class="tm" x="640" y="226">        left, mid, right = split(n.right, lo, hi, w)</text>
+<text class="tmd" x="630" y="226" text-anchor="end">10</text>
+<text class="tm" x="640" y="244">        n.right = left</text>
+<text class="tmd" x="630" y="244" text-anchor="end">11</text>
+<text class="tm" x="640" y="262">        n.recalc()</text>
+<text class="tmd" x="630" y="262" text-anchor="end">12</text>
+<text class="tm" x="640" y="280">        return n, mid, right</text>
+<text class="tmd" x="630" y="280" text-anchor="end">13</text>
+<text class="tm" x="640" y="298">    case c &gt; 0:</text>
+<text class="tmd" x="630" y="298" text-anchor="end">14</text>
+<text class="tm" x="640" y="316">        left, mid, right = split(n.left, lo, hi, w)</text>
+<text class="tmd" x="630" y="316" text-anchor="end">15</text>
+<text class="tm" x="640" y="334">        n.left = right</text>
+<text class="tmd" x="630" y="334" text-anchor="end">16</text>
+<text class="tm" x="640" y="352">        n.recalc()</text>
+<text class="tmd" x="630" y="352" text-anchor="end">17</text>
+<text class="tm" x="640" y="370">        return left, mid, n</text>
+<text class="tmd" x="630" y="370" text-anchor="end">18</text>
+<text class="tm" x="640" y="388">    default:</text>
+<text class="tmd" x="630" y="388" text-anchor="end">19</text>
+<text class="tm" x="640" y="406">        left, right = n.left, n.right</text>
+<text class="tmd" x="630" y="406" text-anchor="end">20</text>
+<text class="tm" x="640" y="424">        n.left, n.right = nil, nil</text>
+<text class="tmd" x="630" y="424" text-anchor="end">21</text>
+<text class="tm" x="640" y="442">        n.recalc()</text>
+<text class="tmd" x="630" y="442" text-anchor="end">22</text>
+<text class="tm" x="640" y="460">        return left, n, right</text>
+<text class="tmd" x="630" y="460" text-anchor="end">23</text>
+<text class="tm" x="640" y="478">    }</text>
+<text class="tmd" x="630" y="478" text-anchor="end">24</text>
+<text class="tm" x="640" y="496">}</text>
+<text class="tmd" x="630" y="496" text-anchor="end">25</text>
+<g opacity="1"><text class="t" x="20" y="582">7/13  cut the key node loose, its subtrees are the two parts</text><text class="ts" x="20" y="356">call stack</text><text class="tm" x="20" y="374">split(n = [22, 40])</text><text class="tm" x="34" y="392">split(n = [70, 90])</text><text class="tm" x="48" y="410">split(n = [45, 95])</text></g>
+<rect class="bxa" x="20" y="540" width="14" height="14" rx="3"/>
+<text class="ts" x="40" y="552">before the key</text>
+<rect class="bxh" x="150" y="540" width="14" height="14" rx="3"/>
+<text class="ts" x="170" y="552">the key</text>
+<rect class="bxw" x="280" y="540" width="14" height="14" rx="3"/>
+<text class="ts" x="300" y="552">after the key</text>
+</svg>
