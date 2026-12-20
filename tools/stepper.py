@@ -104,8 +104,9 @@ def dedent(lines):
 # ---- layout ----
 
 
-def layout(trace):
+def layout(trace, dy=None):
     """Positions of the nodes per frame, and the pointer edges."""
+    dy = dy or DY
     order = sorted(trace["nodes"], key=lambda n: (n["lo"], -n["hi"]))
     rank = {n["id"]: i for i, n in enumerate(order)}
     ids = [n["id"] for n in order]
@@ -153,7 +154,7 @@ def layout(trace):
         fp = {}
         for n in ids:
             gap = GAP * part.get(n, 0) if result else 0
-            fp[n] = (DX * rank[n] + gap, DY * y[n])
+            fp[n] = (DX * rank[n] + gap, dy * y[n])
         pos.append(fp)
         prev_y, prev_parent, prev_park = y, parent, park
     return ids, pos
@@ -197,7 +198,10 @@ class Picture:
         self.trace, self.frame = trace, frame
         self.frames = trace["frames"]
         self.tl = Timeline(len(self.frames))
-        self.ids, rel = layout(trace)
+        # what the boxes show below the interval: maxHi, or prio and maxHi
+        self.show = trace.get("show") or ["maxhi"]
+        self.nh = NH if len(self.show) == 1 else NH + 14
+        self.ids, rel = layout(trace, DY if len(self.show) == 1 else DY + 10)
         self.pos = [{n: (x0 + x, y0 + y) for n, (x, y) in p.items()} for p in rel]
         self.nodes = {n["id"]: n for n in trace["nodes"]}
         self.y0 = y0
@@ -253,7 +257,7 @@ class Picture:
                         c = tgt[later[0] if later else earlier[0]]
                     px, py = self.pos[i][p]
                     cx, cy = self.pos[i][c]
-                    ends.append((px, py + NH / 2, cx, cy - NH / 2))
+                    ends.append((px, py + self.nh / 2, cx, cy - self.nh / 2))
                 a, anims = "", []
                 for k, name in enumerate(("x1", "y1", "x2", "y2")):
                     at, an = self.anim(name, [f"{e[k]:.1f}" for e in ends])
@@ -275,20 +279,24 @@ class Picture:
                 if self.hidden(flags):
                     continue
                 op, an = self.visible(flags)
-                g.append(f'<rect class="{CLASS[col]}" x="{-NW / 2}" y="{-NH / 2}" width="{NW}" height="{NH}" rx="6"{op}>{an}</rect>')
+                g.append(f'<rect class="{CLASS[col]}" x="{-NW / 2}" y="{-self.nh / 2}" width="{NW}" height="{self.nh}" rx="6"{op}>{an}</rect>')
             flags = [n in (f.get("cur") or []) for f in self.frames]
             if any(flags) and not self.hidden(flags):
                 op, an = self.visible(flags)
-                g.append(f'<rect class="ac" x="{-NW / 2 - 4}" y="{-NH / 2 - 4}" width="{NW + 8}" height="{NH + 8}" rx="9"{op}>{an}</rect>')
+                g.append(f'<rect class="ac" x="{-NW / 2 - 4}" y="{-self.nh / 2 - 4}" width="{NW + 8}" height="{self.nh + 8}" rx="9"{op}>{an}</rect>')
             nd = self.nodes[n]
-            g.append(f'<text class="tn" x="0" y="-2" text-anchor="middle">{nd["lo"]}–{nd["hi"]}</text>')
-            maxs = [f["maxhi"][n] for f in self.frames]
-            for m in sorted(set(maxs)):
-                flags = [x == m for x in maxs]
-                if self.hidden(flags):
-                    continue
-                op, an = self.visible(flags)
-                g.append(f'<text class="tx" x="0" y="12" text-anchor="middle"{op}>maxHi {m}{an}</text>')
+            two = len(self.show) > 1
+            g.append(f'<text class="tn" x="0" y="{-9 if two else -2}" text-anchor="middle">{nd["lo"]}–{nd["hi"]}</text>')
+            if "prio" in self.show:
+                g.append(f'<text class="tx" x="0" y="{5 if two else 12}" text-anchor="middle">prio {nd["prio"]}</text>')
+            if "maxhi" in self.show:
+                maxs = [f["maxhi"][n] for f in self.frames]
+                for m in sorted(set(maxs)):
+                    flags = [x == m for x in maxs]
+                    if self.hidden(flags):
+                        continue
+                    op, an = self.visible(flags)
+                    g.append(f'<text class="tx" x="0" y="{18 if two else 12}" text-anchor="middle"{op}>maxHi {m}{an}</text>')
             g.append("</g>")
             out.append("".join(g))
         return out
@@ -326,7 +334,7 @@ class Picture:
             for lab, root in f.get("result") or []:
                 if root:
                     x, y = self.pos[i][root]
-                    els.append(f'<text class="tb" x="{x:.1f}" y="{y - NH / 2 - 10:.1f}" text-anchor="middle">{lab}</text>')
+                    els.append(f'<text class="tb" x="{x:.1f}" y="{y - self.nh / 2 - 10:.1f}" text-anchor="middle">{lab}</text>')
             return els
 
         return self.per_frame(draw)
@@ -357,7 +365,8 @@ def animation(trace, code):
     """The animation: treap, code panel, stack, caption."""
     p = Picture(trace)
     code_x = p.right() + 40
-    w = code_x + 470
+    # wide enough for the longest line: 12.5px monospace is about 7.6px a char
+    w = code_x + max(470, 22 + 7.6 * max(len(l) for l in code) + 24)
     stack_y = p.depth() + 70
     stack_h = 18 * (max(len(f["stack"]) for f in p.frames) + 1)
     h = max(64 + LH * len(code) + 20, stack_y + stack_h + 20) + 70

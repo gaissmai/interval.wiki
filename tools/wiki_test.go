@@ -158,8 +158,9 @@ type wkFrame struct {
 }
 
 type wkTracer struct {
-	fn         string // the traced function
-	stackLabel string // heading of the stack, default "call stack"
+	fn         string   // the traced function
+	stackLabel string   // heading of the stack, default "call stack"
+	show       []string // what the boxes show: "maxhi" (default), "prio"
 	all        []*wkNodeT
 	stack      []string
 	color      map[string]string
@@ -224,6 +225,7 @@ func (t *wkTracer) write(tb *testing.T, name string, legend [][2]string, title s
 	wkWrite(tb, name, map[string]any{
 		"fn":         t.fn,
 		"stacklabel": t.stackLabel,
+		"show":       t.show,
 		"title":      title,
 		"legend":     legend,
 		"nodes": func() (ns []map[string]any) {
@@ -574,7 +576,7 @@ func TestWikiBuild(t *testing.T) {
 	want := build(leaves())
 
 	ns := leaves()
-	tr := &wkTracer{fn: "build", stackLabel: "spine, root first", all: ns, color: map[string]string{}}
+	tr := &wkTracer{fn: "build", stackLabel: "spine, root first", show: []string{"prio", "maxhi"}, all: ns, color: map[string]string{}}
 	got := tr.traceBuild(ns)
 	tr.snap("the result: the same treap that the inserts give, built without a single search", "func build")
 	tr.frames[len(tr.frames)-1].Result = [][2]string{{"result", wkID(got)}}
