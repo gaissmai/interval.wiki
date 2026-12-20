@@ -29,7 +29,7 @@ subtree, see [chapter 5](Augmentation). Between these two lines the
 `maxHi` is out of date for a moment, which is why every change of a child
 is followed by `recalc`.
 
-The animation shows split on the example treap with the key `[45, 95]`.
+The animation shows split on the example treap with the key <code>[<b>45</b>, 95]</code>.
 The code panel holds the real code, without its comments, and highlights
 the lines that run. Below the animation, the same steps follow one by one,
 with the code of each step and what happens.
@@ -85,7 +85,7 @@ pictures show the in place case.
 
 ![split, step 1](images/split-step-01.svg)
 
-The example treap of [chapter 4](Treaps), cut at the key `[45, 95]`. Every
+The example treap of [chapter 4](Treaps), cut at the key <code>[<b>45</b>, 95]</code>. Every
 node shows its interval and its `maxHi`, the largest `hi` in its subtree,
 see [chapter 5](Augmentation). The key decides at every node; the
 priorities play no role in split.
@@ -99,10 +99,10 @@ switch c := cmpKey(n.lo, n.hi, lo, hi); {
 case c < 0:
 ```
 
-`cmpKey` compares the root with the key: `[22, 40]` starts earlier, so it
-sorts before the key. Its whole left subtree sorts before `[22, 40]`, so
+`cmpKey` compares the root with the key: <code>[<b>22</b>, 40]</code> starts earlier, so it
+sorts before the key. Its whole left subtree sorts before <code>[<b>22</b>, 40]</code>, so
 before the key as well. All these nodes end up in the left part, blue.
-Only the right subtree of `[22, 40]` can hold intervals on both sides of
+Only the right subtree of <code>[<b>22</b>, 40]</code> can hold intervals on both sides of
 the key.
 
 ### Step 3: Cut through the right subtree
@@ -113,9 +113,9 @@ the key.
 left, mid, right = split(n.right, lo, hi, w)
 ```
 
-split calls itself on the right subtree of `[22, 40]`, the treap below
-`[70, 90]`. The call stack below the tree shows the recursion: the call on
-`[22, 40]` waits for the result.
+split calls itself on the right subtree of <code>[<b>22</b>, 40]</code>, the treap below
+<code>[<b>70</b>, 90]</code>. The call stack below the tree shows the recursion: the call on
+<code>[<b>22</b>, 40]</code> waits for the result.
 
 ### Step 4: [70, 90] sorts after the key
 
@@ -127,7 +127,7 @@ switch c := cmpKey(n.lo, n.hi, lo, hi); {
 case c > 0:
 ```
 
-`[70, 90]` starts after 45, so it and its whole right subtree belong to the
+<code>[<b>70</b>, 90]</code> starts after 45, so it and its whole right subtree belong to the
 right part, yellow. The cut continues in its left subtree.
 
 ### Step 5: Cut through the left subtree
@@ -138,7 +138,7 @@ right part, yellow. The cut continues in its left subtree.
 left, mid, right = split(n.left, lo, hi, w)
 ```
 
-split calls itself on `[45, 95]`, the left child of `[70, 90]`. The walk
+split calls itself on <code>[<b>45</b>, 95]</code>, the left child of <code>[<b>70</b>, 90]</code>. The walk
 down follows the search path of the key, exactly as a lookup of the key
 would.
 
@@ -152,9 +152,9 @@ switch c := cmpKey(n.lo, n.hi, lo, hi); {
 default:
 ```
 
-`[45, 95]` is the key. Everything in its left subtree sorts before it,
-everything in its right subtree after it: `[25, 30]` is the rest of the
-left part, `[50, 55]` the rest of the right part. The walk down ends here.
+<code>[<b>45</b>, 95]</code> is the key. Everything in its left subtree sorts before it,
+everything in its right subtree after it: <code>[<b>25</b>, 30]</code> is the rest of the
+left part, <code>[<b>50</b>, 55]</code> the rest of the right part. The walk down ends here.
 
 ### Step 7: Cut the key node loose
 
@@ -179,7 +179,7 @@ return left, n, right
 ```
 
 `recalc` gives the lone key node its own `hi` as `maxHi`. The call returns
-three treaps: left `[25, 30]`, mid `[45, 95]` and right `[50, 55]`. Now the
+three treaps: left <code>[<b>25</b>, 30]</code>, mid <code>[<b>45</b>, 95]</code> and right <code>[<b>50</b>, 55]</code>. Now the
 recursion unwinds, and every node on the search path takes the piece for
 its side as its new child.
 
@@ -191,9 +191,9 @@ its side as its new child.
 n.left = right
 ```
 
-Back in the call on `[70, 90]`, which sorts after the key: the part after
-the key, `[50, 55]`, becomes its new left child, the pointer slides from
-`[45, 95]` to `[50, 55]`. The `maxHi` of `[70, 90]` still says 95, the `hi`
+Back in the call on <code>[<b>70</b>, 90]</code>, which sorts after the key: the part after
+the key, <code>[<b>50</b>, 55]</code>, becomes its new left child, the pointer slides from
+<code>[<b>45</b>, 95]</code> to <code>[<b>50</b>, 55]</code>. The `maxHi` of <code>[<b>70</b>, 90]</code> still says 95, the `hi`
 of the key, which is no longer below it.
 
 ### Step 10: Recalculate [70, 90]
@@ -205,9 +205,9 @@ n.recalc()
 return left, mid, n
 ```
 
-`recalc` sets the `maxHi` of `[70, 90]` to 90, the largest `hi` left in its
-subtree. `[70, 90]` with its subtree is the right part of this call; the
-left part, `[25, 30]`, is passed up unchanged.
+`recalc` sets the `maxHi` of <code>[<b>70</b>, 90]</code> to 90, the largest `hi` left in its
+subtree. <code>[<b>70</b>, 90]</code> with its subtree is the right part of this call; the
+left part, <code>[<b>25</b>, 30]</code>, is passed up unchanged.
 
 ### Step 11: [22, 40] takes the left part
 
@@ -217,9 +217,9 @@ left part, `[25, 30]`, is passed up unchanged.
 n.right = left
 ```
 
-Back in the outermost call: the part before the key, `[25, 30]`, becomes
-the new right child of `[22, 40]`. `[70, 90]` is no longer below it, but
-the `maxHi` of `[22, 40]` still says 95.
+Back in the outermost call: the part before the key, <code>[<b>25</b>, 30]</code>, becomes
+the new right child of <code>[<b>22</b>, 40]</code>. <code>[<b>70</b>, 90]</code> is no longer below it, but
+the `maxHi` of <code>[<b>22</b>, 40]</code> still says 95.
 
 ### Step 12: Recalculate [22, 40]
 
@@ -230,9 +230,9 @@ n.recalc()
 return n, mid, right
 ```
 
-`recalc` sets the `maxHi` of `[22, 40]` to 40, its own `hi`: nothing below
-it reaches further any more. The outermost call returns `[22, 40]` as the
-left part, the key, and `[70, 90]` as the right part.
+`recalc` sets the `maxHi` of <code>[<b>22</b>, 40]</code> to 40, its own `hi`: nothing below
+it reaches further any more. The outermost call returns <code>[<b>22</b>, 40]</code> as the
+left part, the key, and <code>[<b>70</b>, 90]</code> as the right part.
 
 ### Step 13: The result
 
@@ -306,7 +306,7 @@ func join[T any](a, b *node[T], w writer[T]) *node[T] {
 join glues two treaps `a` and `b` together, where every interval of `a`
 sorts before every interval of `b`. Here `a` and `b` are the left and the
 right part of the split above, without the key: join puts the treap back
-together, without `[45, 95]`. That is what a delete does, see below.
+together, without <code>[<b>45</b>, 95]</code>. That is what a delete does, see below.
 
 ### Step 2: [22, 40] wins
 
@@ -317,8 +317,8 @@ if above(a, b) {
 ```
 
 Both roots compete for the root of the result, and the higher priority
-wins: `[22, 40]` with 90 against 70. All of `b` sorts after `a`, so `b`
-belongs into the right subtree of `[22, 40]`. Its left subtree stays as it
+wins: <code>[<b>22</b>, 40]</code> with 90 against 70. All of `b` sorts after `a`, so `b`
+belongs into the right subtree of <code>[<b>22</b>, 40]</code>. Its left subtree stays as it
 is.
 
 ### Step 3: Join b into the right subtree
@@ -329,8 +329,8 @@ is.
 a.right = join(a.right, b, w)
 ```
 
-join calls itself with the right subtree of `[22, 40]`, which is
-`[25, 30]`, and `b`.
+join calls itself with the right subtree of <code>[<b>22</b>, 40]</code>, which is
+<code>[<b>25</b>, 30]</code>, and `b`.
 
 ### Step 4: [70, 90] wins
 
@@ -340,9 +340,9 @@ join calls itself with the right subtree of `[22, 40]`, which is
 if above(a, b) {
 ```
 
-Now `[70, 90]` has the higher priority, 70 against 30, and becomes the root
+Now <code>[<b>70</b>, 90]</code> has the higher priority, 70 against 30, and becomes the root
 of this join. `a` sorts before `b`, so `a` belongs into the left subtree of
-`[70, 90]`.
+<code>[<b>70</b>, 90]</code>.
 
 ### Step 5: Join a into the left subtree
 
@@ -352,8 +352,8 @@ of this join. `a` sorts before `b`, so `a` belongs into the left subtree of
 b.left = join(a, b.left, w)
 ```
 
-join calls itself with `[25, 30]` and the left subtree of `[70, 90]`,
-which is `[50, 55]`.
+join calls itself with <code>[<b>25</b>, 30]</code> and the left subtree of <code>[<b>70</b>, 90]</code>,
+which is <code>[<b>50</b>, 55]</code>.
 
 ### Step 6: [25, 30] wins
 
@@ -363,7 +363,7 @@ which is `[50, 55]`.
 if above(a, b) {
 ```
 
-`[25, 30]` wins, 30 against 20, and `[50, 55]` goes into its right
+<code>[<b>25</b>, 30]</code> wins, 30 against 20, and <code>[<b>50</b>, 55]</code> goes into its right
 subtree.
 
 ### Step 7: One treap is empty
@@ -374,8 +374,8 @@ subtree.
 a.right = join(a.right, b, w)
 ```
 
-`[25, 30]` has no right subtree, so the next call joins an empty treap
-with `[50, 55]`.
+<code>[<b>25</b>, 30]</code> has no right subtree, so the next call joins an empty treap
+with <code>[<b>50</b>, 55]</code>.
 
 ### Step 8: The other one is the result
 
@@ -387,7 +387,7 @@ if a == nil {
 ```
 
 If one treap is empty, the other one is the result. The recursion ends and
-returns `[50, 55]`.
+returns <code>[<b>50</b>, 55]</code>.
 
 ### Step 9: [25, 30] takes the result
 
@@ -397,9 +397,9 @@ returns `[50, 55]`.
 a.right = join(a.right, b, w)
 ```
 
-Back in the call on `[25, 30]` and `[50, 55]`: the result becomes the
-right child of `[25, 30]`. For a moment `[50, 55]` has two parents,
-`[70, 90]` still points to it. The `maxHi` of `[25, 30]` is out of date.
+Back in the call on <code>[<b>25</b>, 30]</code> and <code>[<b>50</b>, 55]</code>: the result becomes the
+right child of <code>[<b>25</b>, 30]</code>. For a moment <code>[<b>50</b>, 55]</code> has two parents,
+<code>[<b>70</b>, 90]</code> still points to it. The `maxHi` of <code>[<b>25</b>, 30]</code> is out of date.
 
 ### Step 10: Recalculate [25, 30]
 
@@ -410,7 +410,7 @@ a.recalc()
 return a
 ```
 
-`recalc` sets the `maxHi` of `[25, 30]` to 55, the `hi` of its new child.
+`recalc` sets the `maxHi` of <code>[<b>25</b>, 30]</code> to 55, the `hi` of its new child.
 
 ### Step 11: [70, 90] takes the result
 
@@ -420,10 +420,10 @@ return a
 b.left = join(a, b.left, w)
 ```
 
-Back in the call on `[25, 30]` and `[70, 90]`: the joined treap becomes the
-left child of `[70, 90]`. `[50, 55]` has only one parent again, but now
-`[25, 30]` has two: `[22, 40]` still points to it, until the outermost call
-takes its result. The `maxHi` of `[70, 90]` is still right, nothing below
+Back in the call on <code>[<b>25</b>, 30]</code> and <code>[<b>70</b>, 90]</code>: the joined treap becomes the
+left child of <code>[<b>70</b>, 90]</code>. <code>[<b>50</b>, 55]</code> has only one parent again, but now
+<code>[<b>25</b>, 30]</code> has two: <code>[<b>22</b>, 40]</code> still points to it, until the outermost call
+takes its result. The `maxHi` of <code>[<b>70</b>, 90]</code> is still right, nothing below
 it reaches beyond 90.
 
 ### Step 12: Recalculate [70, 90]
@@ -435,7 +435,7 @@ b.recalc()
 return b
 ```
 
-`recalc` keeps the `maxHi` of `[70, 90]` at 90.
+`recalc` keeps the `maxHi` of <code>[<b>70</b>, 90]</code> at 90.
 
 ### Step 13: [22, 40] takes the result
 
@@ -446,7 +446,7 @@ a.right = join(a.right, b, w)
 ```
 
 Back in the outermost call: the joined treap becomes the right child of
-`[22, 40]`, whose `maxHi` of 40 is out of date now.
+<code>[<b>22</b>, 40]</code>, whose `maxHi` of 40 is out of date now.
 
 ### Step 14: Recalculate [22, 40]
 
@@ -457,15 +457,15 @@ a.recalc()
 return a
 ```
 
-`recalc` sets the `maxHi` of `[22, 40]` to 90, the `hi` of `[70, 90]`.
+`recalc` sets the `maxHi` of <code>[<b>22</b>, 40]</code> to 90, the `hi` of <code>[<b>70</b>, 90]</code>.
 
 ### Step 15: The result
 
 ![join, step 15](images/join-step-15.svg)
 
 One treap with eight intervals, in search tree order and in heap order.
-join walked down the right spine of `a`, `[22, 40]` and `[25, 30]`, and
-the left spine of `b`, `[70, 90]` and `[50, 55]`, and merged the two by
+join walked down the right spine of `a`, <code>[<b>22</b>, 40]</code> and <code>[<b>25</b>, 30]</code>, and
+the left spine of `b`, <code>[<b>70</b>, 90]</code> and <code>[<b>50</b>, 55]</code>, and merged the two by
 priority. No node off these two spines was visited.
 <!-- END generated: join steps -->
 

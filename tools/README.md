@@ -41,6 +41,18 @@ cp tools/wiki_test.go ../interval/
 `genwiki` has its own `go.mod`, so it is run from its directory; the
 paths are then relative to `tools/genwiki`.
 
+In the chapters about the order of the tree (3, 4, 6 and 8, with
+`steps/split.md`, `steps/join.md` and `steps/build.md`) an interval is
+written with its lower bound bold, as the pictures show it:
+
+```html
+<code>[<b>45</b>, 95]</code>
+```
+
+Markdown doesn't render bold inside backticks, hence the HTML. Where
+both bounds count, in chapters 1, 2, 5, 7 and 9, an interval stays
+`` `[45, 95]` ``.
+
 A code line that a step highlights is found by a unique substring. If it
 can't be found any more, or matches twice, `genwiki` stops with the
 pattern that failed.

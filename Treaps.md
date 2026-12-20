@@ -25,8 +25,8 @@ real priorities are 32-bit numbers, see below.
 
 ![The example treap with its priorities](images/treap-example.svg)
 
-Read it as a search tree, and `[0, 30]` with its subtree sorts before the
-root `[22, 40]`, `[70, 90]` with its subtree after it. Read it as a heap,
+Read it as a search tree, and <code>[<b>0</b>, 30]</code> with its subtree sorts before the
+root <code>[<b>22</b>, 40]</code>, <code>[<b>70</b>, 90]</code> with its subtree after it. Read it as a heap,
 and every priority is lower than the one above it.
 
 ## Exactly one shape

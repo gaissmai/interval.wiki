@@ -20,13 +20,14 @@ until the key is found or the subtree is empty.
 ![A balanced binary search tree with a search path](images/bst.svg)
 
 The nine example intervals of the previous chapter, in a balanced tree:
-the search for `[45, 95]` compares with `[25, 30]`, goes right, compares
-with `[70, 90]`, goes left, and so on. It visits one node per level. A
+the search for <code>[<b>45</b>, 95]</code> compares with <code>[<b>25</b>, 30]</code>, goes right, compares
+with <code>[<b>70</b>, 90]</code>, goes left, and so on. It visits one node per level. A
 balanced tree with n keys has about log₂ n levels: 10 for a thousand
 keys, 20 for a million.
 
 In the pictures of the trees, the lower bound of a node is bold and the
-upper bound gray. The key of a node is the whole interval, but `lo` does
+upper bound gray; where the text is about the order of the tree, as in
+this chapter, the lower bound is bold too: <code>[<b>45</b>, 95]</code>. The key of a node is the whole interval, but `lo` does
 nearly all the ordering: `hi` only decides between intervals with the
 same `lo`, which sort by `hi` descending, as
 [chapter 2](Sorting-Intervals#why-hi-descending) set out. In the example all lower bounds

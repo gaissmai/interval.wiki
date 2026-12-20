@@ -133,9 +133,9 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-`[5, 20]` sorts after everything built so far, so it belongs on the right
-spine. Its priority, 60, is lower than that of the spine end, `[0, 30]`
-with 80, so nothing is popped: it becomes the right child of `[0, 30]`.
+<code>[<b>5</b>, 20]</code> sorts after everything built so far, so it belongs on the right
+spine. Its priority, 60, is lower than that of the spine end, <code>[<b>0</b>, 30]</code>
+with 80, so nothing is popped: it becomes the right child of <code>[<b>0</b>, 30]</code>.
 
 ### Step 4: [10, 15] goes below [5, 20]
 
@@ -149,7 +149,7 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-The same again: priority 35 is lower than 60, `[10, 15]` becomes the
+The same again: priority 35 is lower than 60, <code>[<b>10</b>, 15]</code> becomes the
 right child of the spine end and the new spine end.
 
 ### Step 5: [22, 40] pops the whole spine
@@ -162,9 +162,9 @@ for len(spine) > 0 && above(n, spine[len(spine)-1]) {
     spine = spine[:len(spine)-1]
 ```
 
-`[22, 40]` has the priority 90, higher than every node on the spine. The
-heap order puts all of them below it: the loop pops `[10, 15]`, `[5, 20]`
-and `[0, 30]`. The last one popped, `[0, 30]`, is the highest of them, and
+<code>[<b>22</b>, 40]</code> has the priority 90, higher than every node on the spine. The
+heap order puts all of them below it: the loop pops <code>[<b>10</b>, 15]</code>, <code>[<b>5</b>, 20]</code>
+and <code>[<b>0</b>, 30]</code>. The last one popped, <code>[<b>0</b>, 30]</code>, is the highest of them, and
 still holds the other two below it.
 
 ### Step 6: [22, 40] becomes the root
@@ -179,9 +179,9 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-The popped chain sorts before `[22, 40]`, so `[0, 30]` with everything
-below it becomes the left child of `[22, 40]`. The spine is empty, so
-`[22, 40]` is the new root, and the spine is just `[22, 40]`.
+The popped chain sorts before <code>[<b>22</b>, 40]</code>, so <code>[<b>0</b>, 30]</code> with everything
+below it becomes the left child of <code>[<b>22</b>, 40]</code>. The spine is empty, so
+<code>[<b>22</b>, 40]</code> is the new root, and the spine is just <code>[<b>22</b>, 40]</code>.
 
 ### Step 7: [25, 30] goes below [22, 40]
 
@@ -195,7 +195,7 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-Priority 30 is lower than 90: right child of `[22, 40]`.
+Priority 30 is lower than 90: right child of <code>[<b>22</b>, 40]</code>.
 
 ### Step 8: [45, 95] pops [25, 30]
 
@@ -207,8 +207,8 @@ for len(spine) > 0 && above(n, spine[len(spine)-1]) {
     spine = spine[:len(spine)-1]
 ```
 
-Priority 50 is higher than the 30 of the spine end `[25, 30]`, but lower
-than the 90 of `[22, 40]`. Only `[25, 30]` is popped.
+Priority 50 is higher than the 30 of the spine end <code>[<b>25</b>, 30]</code>, but lower
+than the 90 of <code>[<b>22</b>, 40]</code>. Only <code>[<b>25</b>, 30]</code> is popped.
 
 ### Step 9: [45, 95] takes [25, 30]
 
@@ -222,8 +222,8 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-`[25, 30]` becomes the left child of `[45, 95]`, and `[45, 95]` the new
-right child of `[22, 40]`, in the place of `[25, 30]`.
+<code>[<b>25</b>, 30]</code> becomes the left child of <code>[<b>45</b>, 95]</code>, and <code>[<b>45</b>, 95]</code> the new
+right child of <code>[<b>22</b>, 40]</code>, in the place of <code>[<b>25</b>, 30]</code>.
 
 ### Step 10: [50, 55] goes below [45, 95]
 
@@ -237,7 +237,7 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-Priority 20 is lower than 50: right child of `[45, 95]`.
+Priority 20 is lower than 50: right child of <code>[<b>45</b>, 95]</code>.
 
 ### Step 11: [70, 90] pops two nodes
 
@@ -249,8 +249,8 @@ for len(spine) > 0 && above(n, spine[len(spine)-1]) {
     spine = spine[:len(spine)-1]
 ```
 
-Priority 70 is higher than 20 and 50: `[50, 55]` and `[45, 95]` are
-popped, `[22, 40]` with 90 stays.
+Priority 70 is higher than 20 and 50: <code>[<b>50</b>, 55]</code> and <code>[<b>45</b>, 95]</code> are
+popped, <code>[<b>22</b>, 40]</code> with 90 stays.
 
 ### Step 12: [70, 90] takes [45, 95]
 
@@ -264,8 +264,8 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-`[45, 95]`, with `[25, 30]` and `[50, 55]` below it, becomes the left child
-of `[70, 90]`, and `[70, 90]` the right child of `[22, 40]`.
+<code>[<b>45</b>, 95]</code>, with <code>[<b>25</b>, 30]</code> and <code>[<b>50</b>, 55]</code> below it, becomes the left child
+of <code>[<b>70</b>, 90]</code>, and <code>[<b>70</b>, 90]</code> the right child of <code>[<b>22</b>, 40]</code>.
 
 ### Step 13: [72, 75] goes below [70, 90]
 
@@ -279,7 +279,7 @@ if len(spine) > 0 {
 spine = append(spine, n)
 ```
 
-Priority 40 is lower than 70: right child of `[70, 90]`. All nine nodes
+Priority 40 is lower than 70: right child of <code>[<b>70</b>, 90]</code>. All nine nodes
 are in place.
 
 ### Step 14: recalcAll
@@ -295,7 +295,7 @@ The shape is final, but `maxHi` and `count` are not computed yet: every
 node still holds the values it got as a leaf, its own `hi` and 1.
 `recalcAll` walks the treap once, children before parents, and calls
 `recalc` on every node: now `maxHi` is known everywhere, and the root
-knows that `[45, 95]` reaches 95.
+knows that <code>[<b>45</b>, 95]</code> reaches 95.
 
 ### Step 15: The result
 
