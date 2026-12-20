@@ -1,7 +1,7 @@
 # 3. Search Trees and Their Worst Case
 
 > **In short:** a binary search tree keeps keys in order and finds a key in
-> as many steps as the tree is deep. Balanced, that is about log₂ n, 20
+> as many steps as the tree is deep. Balanced, that is about `log₂(n)`, 20
 > steps for a million keys. But a search tree takes the shape of its insert
 > order, and sorted input turns it into a list with a million steps. IP
 > data is sorted more often than not. Classic balanced trees like AVL and
@@ -22,7 +22,7 @@ until the key is found or the subtree is empty.
 The nine example intervals of the previous chapter, in a balanced tree:
 the search for <code>[<b>45</b>, 95]</code> compares with <code>[<b>25</b>, 30]</code>, goes right, compares
 with <code>[<b>70</b>, 90]</code>, goes left, and so on. It visits one node per level. A
-balanced tree with n keys has about log₂ n levels: 10 for a thousand
+balanced tree with n keys has about `log₂(n)` levels: 10 for a thousand
 keys, 20 for a million.
 
 In the pictures of the trees, the lower bound of a node is bold and the
@@ -78,7 +78,7 @@ delete.
 
 There is a much simpler way. A search tree built from keys in **random**
 order is balanced with high probability. Its expected depth is about
-2 ln n ≈ 1.39 log₂ n, only 39% more than a perfectly balanced tree, and
+`2*ln(n) ≈ 1.39*log₂(n)`, only 39% more than a perfectly balanced tree, and
 very deep trees are extremely unlikely.
 
 But a data structure can't choose the order of its updates: the input
