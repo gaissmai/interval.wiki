@@ -1,7 +1,9 @@
 The nodes, in sort order
 The nine leaves of the example arrive in sort order, dashed below: not
-built yet. Their `maxHi` is still their own `hi`, `build` sets it at the
-end. The spine, the path from the root always to the right, is empty.
+built yet. Their priorities decide everything that follows. `maxHi` is
+shown as unknown: while the shape grows it isn't kept up to date, `build`
+computes it once at the end. The spine, the path from the root always to
+the right, is empty.
 %%
 [0, 30]: the first node
 The first node is the whole treap so far: the root, and the whole spine.
@@ -53,9 +55,11 @@ Priority 40 is lower than 70: right child of `[70, 90]`. All nine nodes
 are in place.
 %%
 recalcAll
-The shape is final, but `maxHi` and `count` are still those of leaves.
+The shape is final, but `maxHi` and `count` are not computed yet: every
+node still holds the values it got as a leaf, its own `hi` and 1.
 `recalcAll` walks the treap once, children before parents, and calls
-`recalc` on every node: now the root knows that `[45, 95]` reaches 95.
+`recalc` on every node: now `maxHi` is known everywhere, and the root
+knows that `[45, 95]` reaches 95.
 %%
 The result
 The same treap that nine inserts give, see [chapter 4](Treaps), built

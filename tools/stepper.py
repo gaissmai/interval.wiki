@@ -290,7 +290,7 @@ class Picture:
             if "prio" in self.show:
                 g.append(f'<text class="tx" x="0" y="{5 if two else 12}" text-anchor="middle">prio {nd["prio"]}</text>')
             if "maxhi" in self.show:
-                maxs = [f["maxhi"][n] for f in self.frames]
+                maxs = ["?" if f.get("hidemaxhi") else str(f["maxhi"][n]) for f in self.frames]
                 for m in sorted(set(maxs)):
                     flags = [x == m for x in maxs]
                     if self.hidden(flags):

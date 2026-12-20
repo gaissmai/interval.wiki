@@ -102,8 +102,10 @@ func build[T any](ns []*node[T]) *node[T] {
 ![build, step 1](images/build-step-01.svg)
 
 The nine leaves of the example arrive in sort order, dashed below: not
-built yet. Their `maxHi` is still their own `hi`, `build` sets it at the
-end. The spine, the path from the root always to the right, is empty.
+built yet. Their priorities decide everything that follows. `maxHi` is
+shown as unknown: while the shape grows it isn't kept up to date, `build`
+computes it once at the end. The spine, the path from the root always to
+the right, is empty.
 
 ### Step 2: [0, 30]: the first node
 
@@ -289,9 +291,11 @@ root := spine[0]
 recalcAll(root)
 ```
 
-The shape is final, but `maxHi` and `count` are still those of leaves.
+The shape is final, but `maxHi` and `count` are not computed yet: every
+node still holds the values it got as a leaf, its own `hi` and 1.
 `recalcAll` walks the treap once, children before parents, and calls
-`recalc` on every node: now the root knows that `[45, 95]` reaches 95.
+`recalc` on every node: now `maxHi` is known everywhere, and the root
+knows that `[45, 95]` reaches 95.
 
 ### Step 15: The result
 

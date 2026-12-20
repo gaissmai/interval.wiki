@@ -155,6 +155,10 @@ type wkFrame struct {
 	Caption string               `json:"caption"` // one line for the animation
 	Result  [][2]string          `json:"result,omitempty"`
 	Park    []string             `json:"park,omitempty"` // nodes drawn below the treap
+
+	// HideMaxHi: maxHi is not computed yet in this frame, the pictures
+	// show it as unknown
+	HideMaxHi bool `json:"hidemaxhi,omitempty"`
 }
 
 type wkTracer struct {
@@ -578,6 +582,10 @@ func TestWikiBuild(t *testing.T) {
 	ns := leaves()
 	tr := &wkTracer{fn: "build", stackLabel: "spine, root first", show: []string{"prio", "maxhi"}, all: ns, color: map[string]string{}}
 	got := tr.traceBuild(ns)
+	// before recalcAll, the last frame of traceBuild, maxHi isn't computed
+	for i := range len(tr.frames) - 1 {
+		tr.frames[i].HideMaxHi = true
+	}
 	tr.snap("the result: the same treap that the inserts give, built without a single search", "func build")
 	tr.frames[len(tr.frames)-1].Result = [][2]string{{"result", wkID(got)}}
 
