@@ -58,7 +58,7 @@ update:
 Both guarantee a depth of O(log n) in the worst case. The price is
 complexity. An insert or a delete distinguishes many cases of heights or
 colors, and each case has its own rotations. Every rotation must also
-update the augmented data of [chapter 6](Augmentation), and with
+update the augmented data of [chapter 5](Augmentation), and with
 persistence, [chapter 9](Persistence-and-Transactions), every node a
 rotation touches must be copied first.
 

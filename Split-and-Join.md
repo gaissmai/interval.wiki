@@ -1,4 +1,4 @@
-# 5. Split and Join
+# 6. Split and Join
 
 > **In short:** split cuts a treap at a key into three parts: everything
 > before the key, the key itself, and everything after it. join glues two
@@ -25,7 +25,7 @@ node it asks one question: does this node sort before or after the key?
 
 On the way back up, every node on the path takes the piece for its side
 as its new child, and `recalc` updates its `maxHi`, the largest `hi` in its
-subtree, see [chapter 6](Augmentation). Between these two lines the
+subtree, see [chapter 5](Augmentation). Between these two lines the
 `maxHi` is out of date for a moment, which is why every change of a child
 is followed by `recalc`.
 
@@ -87,7 +87,7 @@ pictures show the in place case.
 
 The example treap of [chapter 4](Treaps), cut at the key `[45, 95]`. Every
 node shows its interval and its `maxHi`, the largest `hi` in its subtree,
-see [chapter 6](Augmentation). The key decides at every node; the
+see [chapter 5](Augmentation). The key decides at every node; the
 priorities play no role in split.
 
 ### Step 2: [22, 40] sorts before the key
@@ -653,5 +653,5 @@ paths must be copied.
 
 ---
 
-Previous: [4. Treaps](Treaps) ·
-Next: [6. Augmentation](Augmentation)
+Previous: [5. Augmentation](Augmentation) ·
+Next: [7. Queries, Step by Step](Queries-Step-by-Step)

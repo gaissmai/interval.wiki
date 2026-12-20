@@ -150,7 +150,7 @@ them: `Remove` subtracts the allocations from the pool.
 
 The cost of each is in [chapter 7](Queries-Step-by-Step#the-iterators).
 Note that `Subsets` and `Before` can be slow for deeply nested intervals,
-see [chapter 6](Augmentation#what-maxhi-cant-do); for IP data they are
+see [chapter 5](Augmentation#what-maxhi-cant-do); for IP data they are
 not.
 
 ## Updates while others read

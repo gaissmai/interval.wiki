@@ -1,7 +1,7 @@
 The treap and the key
 The example treap of [chapter 4](Treaps), cut at the key `[45, 95]`. Every
 node shows its interval and its `maxHi`, the largest `hi` in its subtree,
-see [chapter 6](Augmentation). The key decides at every node; the
+see [chapter 5](Augmentation). The key decides at every node; the
 priorities play no role in split.
 %%
 [22, 40] sorts before the key

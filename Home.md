@@ -44,10 +44,10 @@ summary, so you can jump in anywhere.
 3. [Search Trees and Their Worst Case](Search-Trees-and-Their-Worst-Case):
    why a plain search tree fails on sorted input, and the classic fixes
 4. [Treaps](Treaps): a search tree and a heap at once, balanced by chance
-5. [Split and Join](Split-and-Join): the two operations everything else is
-   built on, step by step
-6. [Augmentation](Augmentation): one extra field per node that lets the
+5. [Augmentation](Augmentation): one extra field per node that lets the
    queries skip whole subtrees
+6. [Split and Join](Split-and-Join): the two operations everything else is
+   built on, step by step
 7. [Queries, Step by Step](Queries-Step-by-Step): the lookups and the
    iterators, and what they skip
 

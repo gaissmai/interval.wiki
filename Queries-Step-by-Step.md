@@ -388,7 +388,7 @@ The cost of an iterator depends on how well it can skip:
 
 For `Supersets` and `Overlapping`, every subtree the walk enters holds a
 result, apart from one search path. `Subsets` and `Before` can't skip by
-the upper bounds, see [chapter 6](Augmentation#what-maxhi-cant-do): for IP
+the upper bounds, see [chapter 5](Augmentation#what-maxhi-cant-do): for IP
 data that costs little, for deeply nested intervals it can cost a walk
 over all of them.
 
@@ -410,5 +410,5 @@ per loop, not per result.
 
 ---
 
-Previous: [6. Augmentation](Augmentation) ·
+Previous: [6. Split and Join](Split-and-Join) ·
 Next: [8. Building in Linear Time](Building-in-Linear-Time)

@@ -138,7 +138,7 @@ compute a priority, they only compare intervals.
 ## Equal priorities
 
 A 32-bit priority is small enough to fit into the node next to the
-subtree size of [chapter 6](Augmentation). But with a million intervals,
+subtree size of [chapter 5](Augmentation). But with a million intervals,
 about half a million million pairs share the 2³² possible values: a tree
 of that size has about a hundred pairs of intervals with equal priority.
 
@@ -168,9 +168,11 @@ The classic treap of Aragon and Seidel inserts a key at the bottom, as a
 plain search tree does, and then rotates it upwards until the heap order
 holds again. The `interval` package doesn't rotate. It builds all updates
 from two other operations, **split** and **join**, which cut a treap in two
-and glue two treaps together. They are the subject of the next chapter.
+and glue two treaps together, see [chapter 6](Split-and-Join). Every
+update must also keep one more field of the nodes right, which the queries
+need; the next chapter shows which, and why.
 
 ---
 
 Previous: [3. Search Trees and Their Worst Case](Search-Trees-and-Their-Worst-Case) ·
-Next: [5. Split and Join](Split-and-Join)
+Next: [5. Augmentation](Augmentation)

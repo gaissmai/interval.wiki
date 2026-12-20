@@ -25,7 +25,7 @@ version finish their lookup on it, undisturbed.
 
 Copying the whole tree for every change would cost O(n). But an update
 changes only the nodes on one or two paths from the root, see
-[chapter 5](Split-and-Join#the-cost). Only these need copies. Every
+[chapter 6](Split-and-Join#the-cost). Only these need copies. Every
 other subtree is unchanged and can be **shared** by the old and the new
 version:
 
@@ -65,7 +65,7 @@ between them, or a compare-and-swap loop; the readers never do.
 
 ## One set of algorithms, three writers
 
-The algorithms of [chapter 5](Split-and-Join) are written once. Before
+The algorithms of [chapter 6](Split-and-Join) are written once. Before
 they change a node, they ask a **writer** for the node to change:
 
 | mode | the writer | used by |

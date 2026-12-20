@@ -115,8 +115,14 @@ is the subject of the next chapter.
 
 The order alone is not enough for the queries either. It tells where an
 interval *starts*, not where it *ends*: an interval far to the left in the
-order can still reach far to the right, like `[0, 30]` or `[45, 95]` in the
-example. [Chapter 6](Augmentation) adds the missing piece.
+order can still reach far to the right. In the example, which intervals
+cover 93? `[70, 90]` doesn't, it ends at 90. But `[45, 95]`, which sorts
+before it, does. So a search for the intervals that cover an address
+can't stop at an interval that ends too early: any interval before it
+might still reach the address. With the order alone, a search would have
+to look at every interval that starts before 93, most of the tree. The
+search tree needs one more piece of information per node, the subject of
+[chapter 5](Augmentation).
 
 ---
 

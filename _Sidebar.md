@@ -6,8 +6,8 @@
 2. [Sorting Intervals](Sorting-Intervals)
 3. [Search Trees and Their Worst Case](Search-Trees-and-Their-Worst-Case)
 4. [Treaps](Treaps)
-5. [Split and Join](Split-and-Join)
-6. [Augmentation](Augmentation)
+5. [Augmentation](Augmentation)
+6. [Split and Join](Split-and-Join)
 7. [Queries, Step by Step](Queries-Step-by-Step)
 
 **Part II: Beyond the data structure**

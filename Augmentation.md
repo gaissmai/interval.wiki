@@ -1,4 +1,4 @@
-# 6. Augmentation
+# 5. Augmentation
 
 > **In short:** the sort order tells where an interval starts, not where it
 > ends. So every node also stores `maxHi`, the largest upper bound in its
@@ -11,15 +11,17 @@
 ## What the order doesn't tell
 
 A search tree sorted by the lower bounds can exclude intervals by where
-they **start**: everything right of a node starts at or after it.
-But a query for the ranges that cover an address also needs to know where
-intervals **end**, and an interval far to the left in the order can reach
-far to the right. In the example, `[45, 95]` sorts before `[70, 90]`, but
-ends after it.
+they **start**: everything right of a node starts at or after it. But a
+query for the ranges that cover an address also needs to know where
+intervals **end**. As [chapter 2](Sorting-Intervals#what-the-order-gives-and-what-it-doesnt)
+showed, `[45, 95]` sorts before `[70, 90]` and still covers 93, which
+`[70, 90]` doesn't: an interval far to the left in the order can reach far
+to the right.
 
 This is the classic problem of interval trees, and the classic answer is
 to **augment** the search tree: every node stores a summary of its
-subtree, here the largest upper bound.
+subtree, here the largest upper bound. Every update must keep the summary
+right; the next chapter shows how split and join do that.
 
 ## maxHi
 
@@ -39,7 +41,7 @@ rules of the queries follow, for a query `[lo, hi]`:
 - `maxHi < lo`: no interval in the subtree even reaches `lo`, so none
   overlaps the query. `Overlaps` and `Overlapping` skip the subtree.
 
-For the query `[91, 93]` of the next chapter, four subtrees drop out at
+For the query `[91, 93]` of [chapter 7](Queries-Step-by-Step), four subtrees drop out at
 once:
 
 ![Subtrees skipped by maxHi](images/maxhi-prune.svg)
@@ -77,9 +79,9 @@ func (n *node[T]) recalc() {
 
 `recalc` takes constant time: it looks only at the node and its two
 children, whose fields are already right. The steps of
-[split and join](Split-and-Join) show it at work: after every change of a
-child, `maxHi` is out of date for a moment, until the next line calls
-`recalc`.
+[split and join](Split-and-Join) in the next chapter show it at work: after
+every change of a child, `maxHi` is out of date for a moment, until the
+next line calls `recalc`.
 
 ## What maxHi can't do
 
@@ -147,5 +149,5 @@ once, on the query, and then compare integers in the nodes.
 
 ---
 
-Previous: [5. Split and Join](Split-and-Join) ·
-Next: [7. Queries, Step by Step](Queries-Step-by-Step)
+Previous: [4. Treaps](Treaps) ·
+Next: [6. Split and Join](Split-and-Join)
