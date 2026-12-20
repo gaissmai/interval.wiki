@@ -88,7 +88,8 @@ treap of a million ranges is about 26 levels deep on average and at most
 The `interval` package stands on the shoulders of:
 
 * Cecilia R. Aragon and Raimund Seidel, who invented the treap,
-  *Randomized Search Trees*, FOCS 1989
+  *Randomized Search Trees*, FOCS 1989; Cecilia Aragon keeps
+  [a page of links about treaps](http://faculty.washington.edu/aragon/treaps.html)
 * Guy E. Blelloch and Margaret Reid-Miller, *Fast Set Operations Using
   Treaps*, SPAA 1998, for split, join and union
 * Jean Vuillemin, *A Unifying Look at Data Structures*, CACM 1980, for the
@@ -96,6 +97,11 @@ The `interval` package stands on the shoulders of:
 * Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford
   Stein, *Introduction to Algorithms*, for the interval tree as an
   augmented search tree
+* James F. Allen, *Maintaining Knowledge about Temporal Intervals*, CACM
+  1983, for the names of the relations "before" and "after"
+* Pavel Mavrin, for his extraordinarily good video lectures on algorithms
+  and data structures, which got me into treaps, e.g.
+  [Treaps, implicit keys](https://youtu.be/svAHk-FAQgM)
 
 Claude, the AI assistant by [Anthropic](https://www.anthropic.com), helped
 me with the wording of this wiki, since I am not a native English speaker.

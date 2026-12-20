@@ -102,7 +102,8 @@ Two more relations follow from the bounds alone:
 - it lies **after** `q` if it starts after `q` ends, `lo > q.hi`.
 
 These are the relations "precedes" and "is preceded by" of Allen's
-interval algebra. Note that "before `q`" is not the same as "sorts before
+interval algebra (James F. Allen, *Maintaining Knowledge about Temporal
+Intervals*, CACM 1983). Note that "before `q`" is not the same as "sorts before
 `q`": `[0, 30]` sorts before `[12, 14]`, but covers it.
 
 ## What the order gives, and what it doesn't
