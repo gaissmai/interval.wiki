@@ -4,7 +4,7 @@
 > the keys and a heap by the priorities at the same time. For given keys
 > and priorities exactly one such tree exists: the key with the highest
 > priority is the root, and so on down. With random priorities it is the
-> tree that random insert order would give, expected depth about 2 ln n,
+> tree that random insert order would give, expected depth about `2*ln(n)`,
 > whatever the real order of the updates. The `interval` package takes the
 > priorities from a hash of the bounds, so the shape of a treap depends
 > only on its content.
