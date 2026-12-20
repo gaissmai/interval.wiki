@@ -93,6 +93,21 @@ interval answers these questions; each method in parentheses:
 For prefixes, `Lookup` is exactly the longest prefix match: interval can
 hold prefixes too, as ranges with aligned bounds.
 
+## And for prefixes?
+
+interval answers the longest prefix match too, and gives the same results
+as BART: on the full tier1 routing table of the BART tests, 1.34 million
+prefixes, `Lookup` agrees with BART for every one of 54,000 probe
+addresses. But for prefixes BART is the better choice by far. Measured
+side by side, with the probes and the method of the BART benchmarks, BART
+answers `Lookup` and `Contains` about 5 to 20 times faster for addresses
+that a prefix covers, and 9 to 40 times faster for addresses that none
+covers, and it needs 2.5 to 4.5 times less memory. A trie for prefixes
+touches only a few nodes per lookup, an interval tree of a million entries
+about 25, spread over memory.
+
+So I use both: BART for the prefixes, interval for the ranges.
+
 ## Domains
 
 IPv4 and IPv6 ranges never mix: `10.0.0.0/8` and `::ffff:10.0.0.0/104`

@@ -235,6 +235,9 @@ a persistent insert in about two microseconds, `New` in 0.3 µs per range.
 A range costs one node of 80 bytes with a pointer item, 120 bytes with an
 `iprange.IPRange` stored by value, plus the item itself.
 
+If all your ranges are prefixes, use BART instead: it is much faster and
+smaller for them, see [chapter 1](Ranges-Not-Prefixes#and-for-prefixes).
+
 ---
 
 Previous: [10. Testing a Treap](Testing-a-Treap) ·
