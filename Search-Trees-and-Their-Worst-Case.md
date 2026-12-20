@@ -24,7 +24,7 @@ balanced tree with n keys has about log₂ n levels: 10 for a thousand
 keys, 20 for a million.
 
 An in-order walk, left subtree, node, right subtree, visits the keys in
-sort order. That is how the iterators of interval work.
+sort order. That is how the iterators of `interval` work.
 
 ## The worst case: sorted input
 

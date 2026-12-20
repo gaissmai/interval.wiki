@@ -5,9 +5,9 @@
 > and priorities exactly one such tree exists: the key with the highest
 > priority is the root, and so on down. With random priorities it is the
 > tree that random insert order would give, expected depth about 2 ln n,
-> whatever the real order of the updates. interval takes the priorities
-> from a hash of the bounds, so the shape of a treap depends only on its
-> content.
+> whatever the real order of the updates. The `interval` package takes the
+> priorities from a hash of the bounds, so the shape of a treap depends
+> only on its content.
 
 ## A search tree and a heap
 
@@ -80,9 +80,10 @@ Summing over all keys x, at distance 1, 2, 3, … on both sides of y:
 
 > expected number of ancestors of y ≤ 2 · (1/2 + 1/3 + … + 1/(n+1)) < 2 ln(n+1).
 
-The depth of y is that number plus one, for y itself. For a million keys,
-2 ln n is about 27.6. The real treaps of interval agree with this. These are the treaps of n ranges, inserted one by one **in sort
-order**, the worst case of the plain search tree:
+The depth of y is that number plus one, for y itself. For a million keys, 2
+ln n is about 27.6. The real treaps of `interval` agree with this. These
+are the treaps of n ranges, inserted one by one **in sort order**, the
+worst case of the plain search tree:
 
 | n | log₂ n | 2 ln n | average depth | maximum depth |
 |---:|---:|---:|---:|---:|
@@ -101,8 +102,8 @@ provoke them on purpose, see the next section.
 
 ## Priorities from a hash
 
-The priorities need not be truly random. interval computes them from the
-bounds:
+The priorities need not be truly random, and `interval` computes them from
+the bounds:
 
 ```go
 // prio returns the heap priority of the interval [lo, hi]: the upper 32
@@ -142,7 +143,7 @@ about half a million million pairs share the 2³² possible values: a tree
 of that size has about a hundred pairs of intervals with equal priority.
 
 Then the shape would not be unique any more: either of the two could be
-above the other. interval breaks the tie with the sort order:
+above the other. So `interval` breaks the tie with the sort order:
 
 ```go
 // above reports whether a belongs above b in the heap. Equal priorities of
@@ -165,9 +166,9 @@ they are tested anyway.
 
 The classic treap of Aragon and Seidel inserts a key at the bottom, as a
 plain search tree does, and then rotates it upwards until the heap order
-holds again. interval doesn't rotate. It builds all updates from two other
-operations, **split** and **join**, which cut a treap in two and glue two
-treaps together. They are the subject of the next chapter.
+holds again. The `interval` package doesn't rotate. It builds all updates
+from two other operations, **split** and **join**, which cut a treap in two
+and glue two treaps together. They are the subject of the next chapter.
 
 ---
 

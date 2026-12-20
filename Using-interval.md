@@ -1,7 +1,7 @@
-# 11. Using interval
+# 11. Using `interval`
 
 > **In short:** items implement `Bounds`; with
-> [iprange](https://github.com/gaissmai/iprange) an IP range does, and
+> [`iprange`](https://github.com/gaissmai/iprange) an IP range does, and
 > payload is added by embedding. Build a tree with `New`, ask with
 > `Lookup` and the iterators, using `iprange.FromAddr` for an address.
 > Readers that run while the tree changes load it from an atomic pointer,
@@ -9,7 +9,7 @@
 > transaction. This chapter shows ACL and IPAM examples, which method
 > answers which question, and the rules.
 
-All examples on this page were run with interval v0.11.0 and iprange
+All examples on this page were run with `interval` v0.11.0 and `iprange`
 v0.8.1; the output is real.
 
 ## Getting started
@@ -18,7 +18,7 @@ v0.8.1; the output is real.
 go get github.com/gaissmai/interval github.com/gaissmai/iprange
 ```
 
-interval needs Go 1.27, for the generic methods of the queries.
+The `interval` package needs Go 1.27, for the generic methods of the queries.
 
 An item is anything with a `Bounds` method. `iprange.IPRange` has one, so
 a tree of plain ranges is simply `interval.Tree[iprange.IPRange]`. Payload
@@ -129,8 +129,8 @@ free: [10.0.1.100-10.0.2.255]
 10.0.1.64/26 collides: true [10.0.1.0-10.0.1.99]
 ```
 
-interval finds the ranges, iprange does the arithmetic on them: `Remove`
-subtracts the allocations from the pool.
+The `interval` package finds the ranges, `iprange` does the arithmetic on
+them: `Remove` subtracts the allocations from the pool.
 
 ## Which method answers which question
 
@@ -241,4 +241,4 @@ smaller for them, see [chapter 1](Ranges-Not-Prefixes#and-for-prefixes).
 ---
 
 Previous: [10. Testing a Treap](Testing-a-Treap) ·
-Back to [How interval works](Home)
+Back to [How `interval` works](Home)

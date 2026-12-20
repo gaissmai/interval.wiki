@@ -1,8 +1,8 @@
 # 2. Sorting Intervals
 
-> **In short:** interval sorts the intervals by their lower bound
-> ascending, and intervals with the same lower bound by their upper bound
-> descending. In this order an interval comes before all intervals it
+> **In short:** the `interval` package sorts the intervals by their lower
+> bound ascending, and intervals with the same lower bound by their upper
+> bound descending. In this order an interval comes before all intervals it
 > covers. All supersets of a query sort before it, all subsets after it,
 > and the most specific covering interval is simply the last covering one
 > in the order. For nested intervals, like prefixes, that is the smallest
@@ -12,7 +12,7 @@
 
 A search tree needs a total order of its keys. For intervals the natural
 choice is the lower bound, `lo`. Intervals with the same `lo` need a
-second key, and interval takes the upper bound, `hi`, **descending**:
+second key, and `interval` takes the upper bound, `hi`, **descending**:
 
 ```go
 // cmpKey is the sort order of the intervals: lo ascending, then hi
@@ -35,7 +35,7 @@ These nine intervals are the example of the next chapters:
 
 `[45, 95]` comes after `[25, 30]` because it starts later, although it is
 much longer; `[5, 20]` comes before `[10, 15]`, which it covers. The
-iterators of interval return their results in this order.
+iterators of `interval` return their results in this order.
 
 ## Why hi descending
 
@@ -60,7 +60,7 @@ before `q` is out. [Chapter 7](Queries-Step-by-Step) uses exactly this.
 ## The most specific interval
 
 For prefixes the most specific match is the longest prefix. For ranges
-interval defines:
+`interval` defines:
 
 > The **most specific** interval that covers `q` is the **last** covering
 > interval in the sort order. The **least specific** is the first one.
@@ -81,8 +81,8 @@ starts closer to the query?
 
 ![Overlapping intervals: the last covering one in sort order](images/lookup-overlap.svg)
 
-interval answers `[4, 100]`, the one that starts later. That is a choice,
-and I made it for three reasons:
+The `interval` package answers `[4, 100]`, the one that starts later. That
+is a choice, and I made it for three reasons:
 
 - It agrees with the longest prefix match wherever the intervals nest,
   which is the common case in IPAM and ACLs.

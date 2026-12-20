@@ -63,7 +63,7 @@ owns is really part of its treaps.
 
 Random tests explore what their generator can produce. A fuzzer explores
 what the code does: it mutates its inputs and keeps those that reach new
-code. But it only knows byte slices, so interval reads every byte slice as
+code. But it only knows byte slices, so `interval` reads every byte slice as
 a small **program**: insert this interval, delete that one, make a
 persistent version, run a transaction, ask these queries. Two rules make
 this work well:
@@ -138,7 +138,7 @@ instead, which doesn't.
 
 The pictures of the algorithms in this wiki are tested too. They are not
 drawn by hand: `tools/wiki_test.go` in the wiki repository is copied into
-a checkout of interval and runs copies of `split`, `join`, `lookup` and
+a checkout of `interval` and runs copies of `split`, `join`, `lookup` and
 `build` that take a snapshot at every step. Each test checks that its copy
 gives exactly the same treaps as the real function, and the example treap
 is checked to have the same shape for any insert order and for `build`.
@@ -150,4 +150,4 @@ wiki repository.
 ---
 
 Previous: [9. Persistence and Transactions](Persistence-and-Transactions) ·
-Next: [11. Using interval](Using-interval)
+Next: [11. Using `interval`](Using-interval)

@@ -4,8 +4,9 @@
 > address ranges that are not CIDR prefixes. Prefixes nest, ranges can also
 > overlap in part. A prefix table like BART can't answer the questions
 > about ranges well: a range falls apart into many prefixes, and a lookup
-> returns a piece of a range instead of the range. interval keeps the
-> ranges as they are. This chapter lists the questions it has to answer.
+> returns a piece of a range instead of the range. The `interval` package
+> keeps the ranges as they are. This chapter lists the questions it has to
+> answer.
 
 ## Where ranges come from
 
@@ -68,7 +69,7 @@ And the prefixes are only the first problem:
   does this new range collide with an existing one, become searches over
   many pieces.
 
-So interval keeps every range as one entry, with its two bounds.
+So `interval` keeps every range as one entry, with its two bounds.
 
 ## The questions
 
@@ -77,7 +78,7 @@ relations of a stored range to `q`:
 
 ![Supersets, subsets, overlapping, before and after](images/questions.svg)
 
-interval answers these questions; each method in parentheses:
+These are the questions that `interval` answers, and its methods for them:
 
 | question | answer | method |
 |---|---|---|
@@ -90,31 +91,31 @@ interval answers these questions; each method in parentheses:
 | what lies below, what above? | all ranges that end before `q` starts, or start after it ends | `Before`, `After` |
 | is this exact range there? | the range with the bounds of `q` | `Get` |
 
-For prefixes, `Lookup` is exactly the longest prefix match: interval can
+For prefixes, `Lookup` is exactly the longest prefix match: `interval` can
 hold prefixes too, as ranges with aligned bounds.
 
 ## And for prefixes?
 
-interval answers the longest prefix match too, and gives the same results
-as BART: on the full tier1 routing table of the BART tests, 1.34 million
-prefixes, `Lookup` agrees with BART for every one of 54,000 probe
-addresses. But for prefixes BART is the better choice by far. Measured
-side by side, with the probes and the method of the BART benchmarks, BART
-answers `Lookup` and `Contains` about 5 to 20 times faster for addresses
-that a prefix covers, and 9 to 40 times faster for addresses that none
-covers, and it needs 2.5 to 4.5 times less memory. A trie for prefixes
-touches only a few nodes per lookup, an interval tree of a million entries
-about 25, spread over memory.
+The `interval` package answers the longest prefix match too, and gives the
+same results as BART: on the full tier1 routing table of the BART tests,
+1.34 million prefixes, `Lookup` agrees with BART for every one of 54,000
+probe addresses. But for prefixes BART is the better choice by far.
+Measured side by side, with the probes and the method of the BART
+benchmarks, BART answers `Lookup` and `Contains` about 5 to 20 times faster
+for addresses that a prefix covers, and 9 to 40 times faster for addresses
+that none covers, and it needs 2.5 to 4.5 times less memory. A trie for
+prefixes touches only a few nodes per lookup, an interval tree of a million
+entries about 25, spread over memory.
 
-So I use both: BART for the prefixes, interval for the ranges.
+So I use both: BART for the prefixes, `interval` for the ranges.
 
 ## Domains
 
 IPv4 and IPv6 ranges never mix: `10.0.0.0/8` and `::ffff:10.0.0.0/104`
 cover numerically related addresses, but they are different address
-families, and a lookup for one must never find the other. interval keeps
-unrelated intervals apart in **domains**. Each item reports its domain and
-its bounds:
+families, and a lookup for one must never find the other. The `interval`
+package keeps unrelated intervals apart in **domains**. Each item reports
+its domain and its bounds:
 
 ```go
 type Interval interface {
@@ -122,7 +123,7 @@ type Interval interface {
 }
 ```
 
-The IP range type of [iprange](https://github.com/gaissmai/iprange) puts
+The IP range type of [`iprange`](https://github.com/gaissmai/iprange) puts
 IPv4 in domain 0 and IPv6 in domain 1. The bounds are unsigned 128-bit
 integers, enough for every IPv6 address; an IPv4 address uses the lower 32
 bits. Every domain gets its own tree, and from here on this wiki talks

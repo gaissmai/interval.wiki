@@ -100,8 +100,9 @@ and returns none.
 A second augmentation, the smallest `hi` of a subtree, would fix this. I
 measured it: it helps only `Before` on strongly overlapping data, where a
 million intervals take 0.3 µs with it instead of 1.4 µs, and it changes
-nothing for IP data. It costs 16 bytes per node, a fifth more memory. So interval doesn't have it,
-and the documentation of `Tree` states the cost of these two queries.
+nothing for IP data. It costs 16 bytes per node, a fifth more memory. So
+`interval` doesn't have it, and the documentation of `Tree` states the cost
+of these two queries.
 
 ## count
 

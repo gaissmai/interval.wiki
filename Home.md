@@ -1,8 +1,8 @@
-> **Applies to interval v0.11.0 and later.**
+> **Applies to `interval` v0.11.0 and later.**
 
-# How interval works
+# How `interval` works
 
-**interval** is a Go package for sets of intervals: store many ranges, and
+The Go package **`interval`** is for sets of intervals: store many ranges, and
 for a given range or address find the most specific range that covers it,
 all ranges that cover it, all ranges inside it, or all ranges that overlap
 it, in a few hundred nanoseconds even for a million ranges.
@@ -12,13 +12,13 @@ for IP address management and access control lists. BART answers the
 classic question of routing, the longest prefix match, for CIDR prefixes.
 But IPAM and ACLs are full of ranges that are not prefixes, like
 `10.0.0.3-10.0.0.17`, and ranges can overlap in part, which prefixes never
-do. interval is the data structure for those: an augmented treap, a
+do. For those, `interval` provides the data structure: an augmented treap, a
 randomized balanced search tree. It works for any interval type, not only
 IP ranges: ports, time spans, version ranges.
 
-interval is much simpler than BART. All the building blocks are known from
-the textbooks; what this wiki adds is how they fit together, and why each
-piece is there. It is written for:
+The `interval` package is much simpler than BART. All the building blocks
+are known from the textbooks; what this wiki adds is how they fit together,
+and why each piece is there. It is written for:
 
 - **Network engineers** who know ranges and ACLs, but not the data
   structures behind them. No prior knowledge of balanced trees is assumed,
@@ -33,7 +33,7 @@ summary, so you can jump in anywhere.
 
 ## Contents
 
-**[How interval works](Home)**
+**[How `interval` works](Home)**
 
 **Part I: The data structure**
 
@@ -58,11 +58,11 @@ summary, so you can jump in anywhere.
 9. [Persistence and Transactions](Persistence-and-Transactions): lock-free
    readers, copy-on-write updates, many updates at once
 10. [Testing a Treap](Testing-a-Treap): how to know that it is right
-11. [Using interval](Using-interval): ACLs and IPAM with
-    [iprange](https://github.com/gaissmai/iprange), which method answers
+11. [Using `interval`](Using-interval): ACLs and IPAM with
+    [`iprange`](https://github.com/gaissmai/iprange), which method answers
     which question, the rules
 
-## interval in numbers
+## `interval` in numbers
 
 Random IP ranges, 75% IPv4 and 25% IPv6, 70% prefixes and 30% arbitrary
 ranges; the items are pointers. Median of six runs, Go 1.27 on an AMD EPYC
@@ -85,7 +85,7 @@ treap of a million ranges is about 26 levels deep on average and at most
 
 ## Credits
 
-interval stands on the shoulders of:
+The `interval` package stands on the shoulders of:
 
 * Cecilia R. Aragon and Raimund Seidel, who invented the treap,
   *Randomized Search Trees*, FOCS 1989

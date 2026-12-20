@@ -1,4 +1,4 @@
-**[How interval works](Home)**
+**[How `interval` works](Home)**
 
 **Part I: The data structure**
 
@@ -15,4 +15,4 @@
 8. [Building in Linear Time](Building-in-Linear-Time)
 9. [Persistence and Transactions](Persistence-and-Transactions)
 10. [Testing a Treap](Testing-a-Treap)
-11. [Using interval](Using-interval)
+11. [Using `interval`](Using-interval)
