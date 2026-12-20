@@ -1,7 +1,8 @@
 # Tools for the wiki pictures
 
 The pictures of the treaps and of the algorithms are generated from the
-code of interval, so they can be renewed when the code changes.
+code of interval, so they can be renewed when the code changes. All tools
+are written in Go and need nothing beyond the standard library.
 
 - `wiki_test.go` is copied into a checkout of interval. It builds the
   example treap with the real `insert`, and records traces of the
@@ -9,28 +10,35 @@ code of interval, so they can be renewed when the code changes.
   checks that its copy gives exactly the same treaps as the real
   algorithm; if the code changes, the test fails until the copy follows.
   The output is JSON.
-- `gen_wiki.py` renders the pictures from the JSON, and writes the
-  generated parts of the pages: the code of the functions, read from the
-  Go files, and the step by step sections. The generated parts are
-  between `<!-- BEGIN generated: NAME -->` and `<!-- END generated: NAME -->`;
+- `genwiki` renders the pictures from the JSON, and writes the generated
+  parts of the pages: the code of the functions, read from the Go files,
+  and the step by step sections. The generated parts are between
+  `<!-- BEGIN generated: NAME -->` and `<!-- END generated: NAME -->`;
   everything else in the pages is written by hand.
 - `steps/FN.md` holds the texts of the steps of the function FN, one block
   per step, separated by lines with `%%`; the first line of a block is the
-  heading. `gen_wiki.py` stops if the number of blocks doesn't match the
+  heading. `genwiki` stops if the number of blocks doesn't match the
   number of steps in the trace.
-- `stepper.py` draws an algorithm from a trace: the animation with the
-  code panel, and one picture per step. `svgkit.py` holds the style and
-  small drawing helpers, `gen_ch01_04.py` draws the pictures of chapters
-  1 to 4.
+
+The files of `genwiki`:
+
+- `main.go`: the order of work, the generated parts of the pages.
+- `stepper.go`: an algorithm drawn from a trace, the animation with the
+  code panel, and one picture per step.
+- `svg.go`: the style and small drawing helpers.
+- `chapters.go`: the static pictures of chapters 1 to 5 and 9.
 
 With the wiki and interval checked out side by side, from the wiki:
 
 ```sh
 cp tools/wiki_test.go ../interval/
 (cd ../interval && mkdir -p /tmp/wiki && WIKI_OUT=/tmp/wiki go test -run TestWiki . ; rm wiki_test.go)
-python3 tools/gen_wiki.py /tmp/wiki ../interval .
+(cd tools/genwiki && go run . /tmp/wiki ../../../interval ../..)
 ```
 
+`genwiki` has its own `go.mod`, so it is run from its directory; the
+paths are then relative to `tools/genwiki`.
+
 A code line that a step highlights is found by a unique substring. If it
-can't be found any more, or matches twice, `gen_wiki.py` stops with the
+can't be found any more, or matches twice, `genwiki` stops with the
 pattern that failed.
