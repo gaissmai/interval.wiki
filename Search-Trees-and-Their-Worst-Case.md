@@ -6,7 +6,9 @@
 > order, and sorted input turns it into a list with a million steps. IP
 > data is sorted more often than not. Classic balanced trees like AVL and
 > red-black trees fix this with rotations and bookkeeping; randomness fixes
-> it more simply, which leads to the treap.
+> it more simply, which leads to the treap. All of them can keep the
+> augmentation of an interval tree right, but only in the treap an update
+> changes nothing beside the paths it walks.
 
 ## Binary search trees
 
@@ -56,11 +58,12 @@ update:
   twice the minimum.
 
 Both guarantee a depth of O(log n) in the worst case. The price is
-complexity. An insert or a delete distinguishes many cases of heights or
-colors, and each case has its own rotations. Every rotation must also
-update the augmented data of [chapter 5](Augmentation), and with
-persistence, [chapter 9](Persistence-and-Transactions), every node a
-rotation touches must be copied first.
+complexity. After an insert or a delete, a fix-up distinguishes many cases
+of heights or colors, each with its own rotations, and works its way back
+up the tree. On the way it changes not only nodes on the search path, but
+also nodes beside it: a red-black tree recolors the uncle of a node, or
+the sibling and its children, an AVL tree rotates the sibling after a
+delete.
 
 ## Randomness
 
@@ -74,6 +77,37 @@ comes sorted, or it comes in whatever order the user has. The trick of the
 treap is to give every key a random number, and to shape the tree as if
 the keys had been inserted in the order of these numbers, whatever the
 real order was. The next chapter shows how.
+
+## Which tree for interval
+
+A tree for intervals must also keep `maxHi` right, the largest upper bound
+of each subtree, see [chapter 5](Augmentation). All three trees can do
+that in O(log n) per update. The interval tree of Cormen et al. is a
+red-black tree: `maxHi` changes on the search path anyway, recoloring
+doesn't change it, and each of the few rotations needs two nodes
+recalculated. The difference lies elsewhere:
+
+| | AVL tree | red-black tree | treap |
+|---|---|---|---|
+| depth | O(log n), guaranteed | O(log n), guaranteed | O(log n), expected |
+| keeping `maxHi` right | O(log n) | O(log n) | O(log n) |
+| nodes an update changes | the path, and nodes beside it | the path, and nodes beside it | only the paths it walks |
+| rebalancing cases | 4 rotations | 3 for insert, 4 for delete, and their mirror images | none, the priorities decide |
+| split, join, union | possible, more involved | possible, more involved | simple |
+| one shape for one content | no | no | yes |
+
+I chose the treap because every update in it is built from split and join,
+which change only the nodes on the paths they walk, and recalculate them
+in one place, on the way back up, without a single case of rebalancing.
+That keeps the code short, and it makes the persistent updates of
+[chapter 9](Persistence-and-Transactions) cheap: only these paths must be
+copied, never a neighbor. The unique shape gives `Equal` and the shared
+subtrees for free.
+
+The price is the guarantee: the depth of a treap is O(log n) in
+expectation, not in the worst case. [Chapter 4](Treaps#how-deep-is-a-treap)
+shows why that is no practical risk: a treap of a million ranges is about
+26 levels deep on average, at most 50, for sorted input too.
 
 ---
 
