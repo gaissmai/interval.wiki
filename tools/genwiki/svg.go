@@ -25,6 +25,7 @@ const (
 // The classes by prefix:
 //
 //	t*   text: .t normal, .ts small, .tx tiny, .tb bold, .tn node label,
+//	     .tnh the hi part of a node label, normal weight and gray,
 //	     .tac/.th/.tw/.tr bold in blue/green/yellow/red,
 //	     .tm code, .tmd line numbers
 //	ln*  lines: .ln edge, .lnd dashed, .lnf faint grid line
@@ -38,6 +39,7 @@ var style = `<style>
   .tx  { font: 11px ` + sans + `; fill: #59636e; }
   .tb  { font: bold 14px ` + sans + `; fill: #1f2328; }
   .tn  { font: bold 13px ` + sans + `; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
   .tac { font: bold 14px ` + sans + `; fill: #0969da; }
   .th  { font: bold 14px ` + sans + `; fill: #1a7f37; }
   .tw  { font: bold 14px ` + sans + `; fill: #9a6700; }
@@ -64,7 +66,7 @@ var style = `<style>
   .gray { opacity: 0.35; }
   @media (prefers-color-scheme: dark) {
     .t, .tb, .tn, .tm { fill: #e6edf3; }
-    .ts, .tx, .tmd { fill: #9198a1; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
     .tac { fill: #4493f8; }
     .th { fill: #3fb950; }
     .tw { fill: #d29922; }
@@ -187,8 +189,19 @@ func (t treap) index() (map[string]*tnode, []string) {
 	return m, order
 }
 
-// label is the text in a node box: "lo–hi".
-func label(n *tnode) string { return fmt.Sprintf("%d–%d", n.Lo, n.Hi) }
+// nodeLabel returns the markup of the text in a node box: lo in the bold
+// of the label, "–hi" in a tspan of class tnh, normal weight and gray.
+// lo stands out as the key that orders the tree; hi only decides between
+// equal lo. The box shows the state of a node, the label never does, so
+// the two don't get in each other's way.
+func nodeLabel(lo, hi int) string {
+	return fmt.Sprintf(`%d<tspan class="tnh">–%d</tspan>`, lo, hi)
+}
+
+// labelText returns a text element of class tn with the label of n.
+func labelText(x, y float64, n *tnode) string {
+	return fmt.Sprintf(`<text class="tn" x="%s" y="%s" text-anchor="middle">%s</text>`, f1(x), f1(y), nodeLabel(n.Lo, n.Hi))
+}
 
 // xy is a position in the picture.
 type xy struct{ x, y float64 }
@@ -265,10 +278,10 @@ func drawTreap(root string, nodes map[string]*tnode, order []string, x0, y0, dx,
 		}
 		out = append(out, rect(p.x-st.nw/2, p.y-st.nh/2, st.nw, st.nh, cls, 6))
 		if st.sub != nil {
-			out = append(out, text(p.x, p.y-2, label(n), "tn", "middle"))
+			out = append(out, labelText(p.x, p.y-2, n))
 			out = append(out, text(p.x, p.y+12, st.sub(n), "tx", "middle"))
 		} else {
-			out = append(out, text(p.x, p.y+5, label(n), "tn", "middle"))
+			out = append(out, labelText(p.x, p.y+5, n))
 		}
 		out = append(out, "</g>")
 	}

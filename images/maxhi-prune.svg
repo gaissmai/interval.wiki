@@ -6,6 +6,7 @@
   .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
   .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
   .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
   .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
   .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
   .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
@@ -32,7 +33,7 @@
   .gray { opacity: 0.35; }
   @media (prefers-color-scheme: dark) {
     .t, .tb, .tn, .tm { fill: #e6edf3; }
-    .ts, .tx, .tmd { fill: #9198a1; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
     .tac { fill: #4493f8; }
     .th { fill: #3fb950; }
     .tw { fill: #d29922; }
@@ -67,47 +68,47 @@
 <line class="ln" x1="568.0" y1="153.0" x2="642.0" y2="185.0"/>
 <g>
 <rect class="bxg" x="21.0" y="119.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="50.0" y="134.0" text-anchor="middle">0–30</text>
+<text class="tn" x="50.0" y="134.0" text-anchor="middle">0<tspan class="tnh">–30</tspan></text>
 <text class="tx" x="50.0" y="148.0" text-anchor="middle">maxHi 30</text>
 </g>
 <g>
 <rect class="bxg" x="95.0" y="185.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="124.0" y="200.0" text-anchor="middle">5–20</text>
+<text class="tn" x="124.0" y="200.0" text-anchor="middle">5<tspan class="tnh">–20</tspan></text>
 <text class="tx" x="124.0" y="214.0" text-anchor="middle">maxHi 20</text>
 </g>
 <g>
 <rect class="bxg" x="169.0" y="251.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="198.0" y="266.0" text-anchor="middle">10–15</text>
+<text class="tn" x="198.0" y="266.0" text-anchor="middle">10<tspan class="tnh">–15</tspan></text>
 <text class="tx" x="198.0" y="280.0" text-anchor="middle">maxHi 15</text>
 </g>
 <g>
 <rect class="bx" x="243.0" y="53.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="272.0" y="68.0" text-anchor="middle">22–40</text>
+<text class="tn" x="272.0" y="68.0" text-anchor="middle">22<tspan class="tnh">–40</tspan></text>
 <text class="tx" x="272.0" y="82.0" text-anchor="middle">maxHi 95</text>
 </g>
 <g>
 <rect class="bxg" x="317.0" y="251.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="346.0" y="266.0" text-anchor="middle">25–30</text>
+<text class="tn" x="346.0" y="266.0" text-anchor="middle">25<tspan class="tnh">–30</tspan></text>
 <text class="tx" x="346.0" y="280.0" text-anchor="middle">maxHi 30</text>
 </g>
 <g>
 <rect class="bx" x="391.0" y="185.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="420.0" y="200.0" text-anchor="middle">45–95</text>
+<text class="tn" x="420.0" y="200.0" text-anchor="middle">45<tspan class="tnh">–95</tspan></text>
 <text class="tx" x="420.0" y="214.0" text-anchor="middle">maxHi 95</text>
 </g>
 <g>
 <rect class="bxg" x="465.0" y="251.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="494.0" y="266.0" text-anchor="middle">50–55</text>
+<text class="tn" x="494.0" y="266.0" text-anchor="middle">50<tspan class="tnh">–55</tspan></text>
 <text class="tx" x="494.0" y="280.0" text-anchor="middle">maxHi 55</text>
 </g>
 <g>
 <rect class="bx" x="539.0" y="119.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="568.0" y="134.0" text-anchor="middle">70–90</text>
+<text class="tn" x="568.0" y="134.0" text-anchor="middle">70<tspan class="tnh">–90</tspan></text>
 <text class="tx" x="568.0" y="148.0" text-anchor="middle">maxHi 95</text>
 </g>
 <g>
 <rect class="bxg" x="613.0" y="185.0" width="58.0" height="34.0" rx="6"/>
-<text class="tn" x="642.0" y="200.0" text-anchor="middle">72–75</text>
+<text class="tn" x="642.0" y="200.0" text-anchor="middle">72<tspan class="tnh">–75</tspan></text>
 <text class="tx" x="642.0" y="214.0" text-anchor="middle">maxHi 75</text>
 </g>
 <text class="tr" x="50.0" y="170.0" text-anchor="middle">30 &lt; 93</text>

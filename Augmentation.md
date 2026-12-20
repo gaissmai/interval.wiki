@@ -31,6 +31,10 @@ right; the next chapter shows how split and join do that.
 node itself included. It is the maximum of three values: the `hi` of the
 node and the `maxHi` of its two children.
 
+That is why the boxes show `hi` at all, although the pictures set it in
+gray: for the order of the tree it hardly counts, but it is exactly the
+value that `maxHi` collects.
+
 So `maxHi` answers one question for a whole subtree in one comparison:
 **does any interval in here reach address x?** If `maxHi < x`, none does,
 and the subtree can be skipped without visiting a single node of it. Two

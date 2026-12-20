@@ -390,7 +390,7 @@ func chapter4(root string, nodes map[string]*tnode, order []string) {
 			cls = "bxa"
 		}
 		b = append(b, rect(p.x-29, p.y-nh/2, 58, nh, cls, 6))
-		b = append(b, text(p.x, p.y+5, label(n), "tn", "middle"))
+		b = append(b, labelText(p.x, p.y+5, n))
 		b = append(b, text(p.x, Y(0)+18, fmt.Sprintf("%d.", k+1), "ts", "middle"))
 	}
 	b = append(b, text(X0+DX*4, Y(0)+40, "sort order →", "ts", "middle"))

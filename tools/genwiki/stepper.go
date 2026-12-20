@@ -641,7 +641,7 @@ func (p *picture) nodesSVG() []string {
 		if two {
 			ly, py, my = -9, 5, 18
 		}
-		g = append(g, fmt.Sprintf(`<text class="tn" x="0" y="%d" text-anchor="middle">%d–%d</text>`, ly, nd.Lo, nd.Hi))
+		g = append(g, fmt.Sprintf(`<text class="tn" x="0" y="%d" text-anchor="middle">%s</text>`, ly, nodeLabel(nd.Lo, nd.Hi)))
 		if slices.Contains(p.show, "prio") {
 			g = append(g, fmt.Sprintf(`<text class="tx" x="0" y="%d" text-anchor="middle">prio %d</text>`, py, nd.Prio))
 		}

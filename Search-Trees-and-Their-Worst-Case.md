@@ -25,6 +25,14 @@ with `[70, 90]`, goes left, and so on. It visits one node per level. A
 balanced tree with n keys has about log₂ n levels: 10 for a thousand
 keys, 20 for a million.
 
+In the pictures of the trees, the lower bound of a node is bold and the
+upper bound gray. The key of a node is the whole interval, but `lo` does
+nearly all the ordering: `hi` only decides between intervals with the
+same `lo`, which sort by `hi` descending, as
+[chapter 2](Sorting-Intervals#why-hi-descending) set out. In the example all lower bounds
+differ, so `lo` alone gives the order: everything left of a node has a
+smaller `lo`, everything right of it a larger one.
+
 An in-order walk, left subtree, node, right subtree, visits the keys in
 sort order. That is how the iterators of `interval` work.
 

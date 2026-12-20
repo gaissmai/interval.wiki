@@ -6,6 +6,7 @@
   .tx  { font: 11px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #59636e; }
   .tb  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
   .tn  { font: bold 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .tnh { font-weight: normal; fill: #59636e; }
   .tac { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0969da; }
   .th  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1a7f37; }
   .tw  { font: bold 14px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #9a6700; }
@@ -32,7 +33,7 @@
   .gray { opacity: 0.35; }
   @media (prefers-color-scheme: dark) {
     .t, .tb, .tn, .tm { fill: #e6edf3; }
-    .ts, .tx, .tmd { fill: #9198a1; }
+    .ts, .tx, .tmd, .tnh { fill: #9198a1; }
     .tac { fill: #4493f8; }
     .th { fill: #3fb950; }
     .tw { fill: #d29922; }
