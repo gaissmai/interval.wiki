@@ -27,6 +27,7 @@ import (
 	"unicode/utf8"
 )
 
+// Timing and geometry of the algorithm pictures.
 const (
 	hold, move, last = 2.8, 0.8, 5.0 // seconds: a step stands still, moves, the end stands still
 	stepDX, stepDY   = 62, 64        // node distance by sort order, level distance
@@ -35,21 +36,27 @@ const (
 	lineH            = 18            // code line height
 )
 
+// colorClass maps the color of a node in a trace to its box class. The
+// colors are named by role, the trace decides what a role means; the
+// legend of the trace explains it, e.g. "before the key" in split.
 var colorClass = map[string]string{"": "bx", "before": "bxa", "after": "bxw", "mid": "bxh", "skip": "bxg"}
 
+// frame is one step of a trace: the full state of the treap at that
+// moment and what the code does. Nodes are named by their id "lo,hi".
 type frame struct {
-	Lines     []string             `json:"lines"`
-	Cur       []string             `json:"cur"`
-	Stack     []string             `json:"stack"`
-	Ptr       map[string][2]string `json:"ptr"`
-	MaxHi     map[string]int       `json:"maxhi"`
-	Color     map[string]string    `json:"color"`
-	Caption   string               `json:"caption"`
-	Result    [][2]string          `json:"result"`
-	Park      []string             `json:"park"`
-	HideMaxHi bool                 `json:"hidemaxhi"`
+	Lines     []string             `json:"lines"`     // Lines[0] finds the running code lines, see findLines
+	Cur       []string             `json:"cur"`       // the current nodes, drawn with a blue outline
+	Stack     []string             `json:"stack"`     // the call stack, or another stack, outermost first
+	Ptr       map[string][2]string `json:"ptr"`       // the left and right child of every node, "" for none
+	MaxHi     map[string]int       `json:"maxhi"`     // maxHi of every node
+	Color     map[string]string    `json:"color"`     // the role of a node, see colorClass
+	Caption   string               `json:"caption"`   // one line below the animation
+	Result    [][2]string          `json:"result"`    // the parts of the result: label and root id
+	Park      []string             `json:"park"`      // nodes not linked yet, drawn on a level of their own
+	HideMaxHi bool                 `json:"hidemaxhi"` // maxHi isn't computed yet: show "?"
 }
 
+// traceNode is a node of a trace; it never changes over the frames.
 type traceNode struct {
 	ID   string `json:"id"`
 	Lo   int    `json:"lo"`
@@ -57,17 +64,21 @@ type traceNode struct {
 	Prio int    `json:"prio"`
 }
 
+// trace is the record of one run of an algorithm, written by
+// wiki_test.go.
 type trace struct {
-	Fn         string      `json:"fn"`
-	Title      string      `json:"title"`
-	Legend     [][2]string `json:"legend"`
-	Nodes      []traceNode `json:"nodes"`
-	Frames     []frame     `json:"frames"`
-	StackLabel string      `json:"stacklabel"`
-	Show       []string    `json:"show"`
-	parkLevel  int
+	Fn         string      `json:"fn"`         // the name of the function
+	Title      string      `json:"title"`      // the title of the pictures
+	Legend     [][2]string `json:"legend"`     // color and text of each legend entry
+	Nodes      []traceNode `json:"nodes"`      // all nodes that appear in any frame
+	Frames     []frame     `json:"frames"`     // the steps
+	StackLabel string      `json:"stacklabel"` // the header of the stack, default "call stack"
+	Show       []string    `json:"show"`       // the lines below the interval: "prio", "maxhi"; default maxhi
+	parkLevel  int         // the level of the parked nodes, computed by loadTrace
 }
 
+// loadTrace reads a trace and fills in what the JSON leaves open: the
+// default stack label, and the level for parked nodes.
 func loadTrace(path string) *trace {
 	t := &trace{}
 	readJSON(path, t)
@@ -103,11 +114,20 @@ func loadTrace(path string) *trace {
 }
 
 // ---- code ----
+//
+// The source of a function appears three times: in full with comments in
+// the "FN code" part of a page, without comments in the code panel of
+// the animation, and as a short excerpt per step. The trace names the
+// running lines by a substring, so it doesn't depend on line numbers.
 
+// runes returns the length of s in characters, as the width of text
+// depends on characters, not bytes; the code holds e.g. "–".
 func runes(s string) int { return utf8.RuneCountInString(s) }
 
 // funcSource returns all lines of func fn in the Go file, with its doc
-// comment, as is.
+// comment, as is. A function is found by its "func" line at the start of
+// a line, as a plain function, a method, or a generic function; it ends
+// at the first line that is just "}", as gofmt writes it.
 func funcSource(path, fn string) []string {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -127,8 +147,9 @@ func funcSource(path, fn string) []string {
 	return lines[doc : end+1]
 }
 
-// panelCode is the code for the panel: no comments, the signature on two
-// lines if long.
+// panelCode returns the code for the panel: tabs as four spaces, no
+// comment lines, and a long signature broken before its writer
+// parameter, so the panel doesn't get too wide.
 func panelCode(full []string) []string {
 	var code []string
 	for _, l := range full {
@@ -145,7 +166,10 @@ func panelCode(full []string) []string {
 
 // findLines returns the first and last index of the code lines that match
 // pattern: a unique substring, or substrings of consecutive lines
-// separated by newlines.
+// separated by newlines. It stops the program unless the pattern matches
+// exactly once, so a changed source can't highlight the wrong line. If
+// the match is the first line of a signature on two lines, both lines
+// count.
 func findLines(code []string, pattern string) (int, int) {
 	parts := strings.Split(pattern, "\n")
 	for i := range parts {
@@ -171,8 +195,10 @@ func findLines(code []string, pattern string) (int, int) {
 	return first, lst
 }
 
+// indent returns the number of leading spaces and tabs of l.
 func indent(l string) int { return len(l) - len(strings.TrimLeft(l, " \t")) }
 
+// dedent removes the indentation that all non-blank lines have in common.
 func dedent(lines []string) []string {
 	ind := -1
 	for _, l := range lines {
@@ -192,7 +218,20 @@ func dedent(lines []string) []string {
 // ---- layout ----
 
 // layout returns the ids in sort order and the positions of the nodes
-// per frame.
+// per frame, relative to the top left node; dy is the level distance.
+//
+// x is fixed by the sort order of a node, so a node moves only up and
+// down; in a result with several parts (split), each part shifts right
+// by partGap. y is the depth of a node in the frame. The rules for nodes
+// that are not part of one tree:
+//
+//   - a node with two parents (for a moment, in join) is placed under
+//     the parent whose pointer is new in this frame;
+//   - the root of a detached subtree stays on its level of the frame
+//     before, so it doesn't jump while the algorithm works elsewhere;
+//   - in a frame with a result, and for a node just taken from the
+//     parked ones, a root starts at the top;
+//   - parked nodes stand on the level trace.parkLevel.
 func layout(t *trace, dy int) ([]string, []map[string]xy) {
 	order := slices.Clone(t.Nodes)
 	sort.SliceStable(order, func(i, j int) bool {
@@ -211,7 +250,8 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 	var pos []map[string]xy
 	prevY, prevParent, prevPark := map[string]int{}, map[string]string{}, map[string]bool{}
 	for _, f := range t.Frames {
-		// parents, in insertion order
+		// the parents of every node; children keeps their first appearance,
+		// as the order of a map is random
 		parents := map[string][]string{}
 		var children []string
 		for _, p := range ids {
@@ -244,6 +284,8 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 			kids[parent[c]] = append(kids[parent[c]], c)
 		}
 
+		// part[n] is the result part that node n belongs to: given for
+		// the roots of the parts, inherited by walk for the others
 		part := map[string]int{}
 		for k, r := range f.Result {
 			if r[1] != "" {
@@ -251,6 +293,7 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 			}
 		}
 
+		// y[n] is the level of node n, set by walk from each root down
 		y := map[string]int{}
 		var walk func(n string, level, k int)
 		walk = func(n string, level, k int) {
@@ -297,14 +340,17 @@ func layout(t *trace, dy int) ([]string, []map[string]xy) {
 	return ids, pos
 }
 
-// timeline: frame i stands still from start[i] to start[i]+hold[i], then
-// moves to frame i+1; the last frame moves back to frame 0.
+// timeline is the timing of an animation with n frames: frame i stands
+// still from start[i] to start[i]+hold[i], then moves to frame i+1 in
+// move seconds; the last frame stands longer and moves back to frame 0.
+// dur is the length of one loop.
 type timeline struct {
 	n           int
 	hold, start []float64
 	dur         float64
 }
 
+// newTimeline returns the timeline for n frames.
 func newTimeline(n int) timeline {
 	tl := timeline{n: n}
 	t := 0.0
@@ -321,6 +367,8 @@ func newTimeline(n int) timeline {
 	return tl
 }
 
+// keyTimes formats times in seconds as the keyTimes of SMIL: fractions
+// of the loop, separated by semicolons.
 func (tl timeline) keyTimes(kt []float64) string {
 	s := make([]string, len(kt))
 	for i, t := range kt {
@@ -329,6 +377,9 @@ func (tl timeline) keyTimes(kt []float64) string {
 	return strings.Join(s, ";")
 }
 
+// smooth returns keyTimes, values and keySplines for an attribute that
+// takes values[i] in frame i and moves between them: each value holds
+// (a linear spline between equal values), then eases to the next one.
 func (tl timeline) smooth(values []string) (string, string, string) {
 	var kt []float64
 	var vs, ks []string
@@ -348,6 +399,9 @@ func (tl timeline) smooth(values []string) (string, string, string) {
 	return tl.keyTimes(kt), strings.Join(vs, ";"), strings.Join(ks, ";")
 }
 
+// discrete returns keyTimes and values for an attribute that jumps:
+// values[i] takes effect when the move into frame i starts, so a node
+// changes its color while it moves, not after.
 func (tl timeline) discrete(values []string) (string, string) {
 	kt := []float64{0}
 	for i := 1; i < tl.n; i++ {
@@ -358,8 +412,17 @@ func (tl timeline) discrete(values []string) (string, string) {
 
 // ---- drawing ----
 
-// picture is the treap part of the pictures, animated (frame < 0) or one
-// frame.
+// picture draws the treap part of the pictures of a trace: edges, nodes,
+// stack, results and legend. With frame < 0 every element is animated
+// over all frames; with frame >= 0 it is drawn in the state of that
+// frame, without animation, and elements not visible there are left out.
+//
+// Each element is drawn once for the whole trace, not once per frame:
+// an edge is a pointer that slides to its new target, a node box moves
+// to its new position. That keeps the animation smooth and the SVG
+// small. The helpers anim, translate and visible turn the per frame
+// values of one attribute into either the value of one frame, or an
+// attribute plus an <animate> element.
 type picture struct {
 	t      *trace
 	frame  int
@@ -372,6 +435,8 @@ type picture struct {
 	nodes  map[string]traceNode
 }
 
+// newPicture lays out trace t for frame (or all frames, if frame < 0)
+// with the top left node at (x0, y0).
 func newPicture(t *trace, frame, x0, y0 int) *picture {
 	p := &picture{t: t, frame: frame, frames: t.Frames, tl: newTimeline(len(t.Frames))}
 	// what the boxes show below the interval: maxHi, or prio and maxHi
@@ -400,6 +465,7 @@ func newPicture(t *trace, frame, x0, y0 int) *picture {
 	return p
 }
 
+// allSame reports whether all values are equal.
 func allSame(vs []string) bool {
 	for _, v := range vs {
 		if v != vs[0] {
@@ -409,6 +475,9 @@ func allSame(vs []string) bool {
 	return true
 }
 
+// anim returns the attribute name with its value, and an <animate>
+// element if values changes over the frames; values[i] is the value in
+// frame i.
 func (p *picture) anim(name string, values []string) (string, string) {
 	if p.frame >= 0 {
 		return fmt.Sprintf(` %s="%s"`, name, values[p.frame]), ""
@@ -422,6 +491,8 @@ func (p *picture) anim(name string, values []string) (string, string) {
 		name, p.tl.dur, kt, vs, ks)
 }
 
+// translate is anim for the position of a group: a transform attribute
+// and an <animateTransform> element; values[i] is "x,y" in frame i.
 func (p *picture) translate(values []string) (string, string) {
 	if p.frame >= 0 {
 		return fmt.Sprintf(` transform="translate(%s)"`, values[p.frame]), ""
@@ -432,6 +503,9 @@ func (p *picture) translate(values []string) (string, string) {
 		p.tl.dur, kt, vs, ks)
 }
 
+// visible returns an opacity attribute, and an <animate> element if the
+// element shows in some frames only; flags[i] says whether it shows in
+// frame i. Visibility jumps, it doesn't fade.
 func (p *picture) visible(flags []bool) (string, string) {
 	vals := make([]string, len(flags))
 	for i, f := range flags {
@@ -452,8 +526,13 @@ func (p *picture) visible(flags []bool) (string, string) {
 		p.tl.dur, kt, vs)
 }
 
+// hidden reports whether a picture of one frame can leave out an
+// element with these flags, as it doesn't show in that frame.
 func (p *picture) hidden(flags []bool) bool { return p.frame >= 0 && !flags[p.frame] }
 
+// edges returns one line per child pointer, left and right of every
+// node. The line follows the pointer: its ends move with the parent and
+// the target, and it is hidden in frames where the pointer is nil.
 func (p *picture) edges() []string {
 	var out []string
 	nh := float64(p.nh)
@@ -468,10 +547,15 @@ func (p *picture) edges() []string {
 			if !slices.Contains(flags, true) || p.hidden(flags) {
 				continue
 			}
+			// the ends of the line per frame: from the bottom of the parent
+			// to the top of the target
 			var x1, y1, x2, y2 []string
 			for i := range tgt {
 				c := tgt[i]
-				if c == "" { // no edge: the target of the nearest frame with one
+				// no edge in this frame: the line is hidden, but it gets the
+				// ends of the next frame with an edge (or the last before),
+				// so it doesn't fly in from elsewhere when it shows again
+				if c == "" {
 					k := slices.IndexFunc(tgt[i:], func(s string) bool { return s != "" })
 					if k >= 0 {
 						c = tgt[i+k]
@@ -507,6 +591,11 @@ func sortedSet(vs []string) []string {
 	return slices.Compact(s)
 }
 
+// nodesSVG returns one group per node, moved by translate. A node has a
+// box per color it takes (only the current one visible), the blue
+// outline in frames where it is current, its interval, and the prio
+// and maxHi lines that trace.Show asks for; maxHi again as one text per
+// value, as it changes over the frames.
 func (p *picture) nodesSVG() []string {
 	var out []string
 	two := len(p.show) > 1
@@ -516,8 +605,10 @@ func (p *picture) nodesSVG() []string {
 		for _, q := range p.pos {
 			tvals = append(tvals, f1(q[n].x)+","+f1(q[n].y))
 		}
+		// the group moves; everything in it is relative to the node center
 		tr, tan := p.translate(tvals)
 		g := []string{"<g" + tr + ">" + tan}
+		// the box: one rect per color, CSS classes can't be animated
 		colors := make([]string, len(p.frames))
 		for i, f := range p.frames {
 			colors[i] = f.Color[n]
@@ -534,6 +625,7 @@ func (p *picture) nodesSVG() []string {
 			g = append(g, fmt.Sprintf(`<rect class="%s" x="%s" y="%s" width="%d" height="%d" rx="6"%s>%s</rect>`,
 				colorClass[col], num(-nodeW/2.0), num(-nhf/2), nodeW, p.nh, op, an))
 		}
+		// the outline of the current node
 		flags := make([]bool, len(p.frames))
 		for i, f := range p.frames {
 			flags[i] = slices.Contains(f.Cur, n)
@@ -544,6 +636,7 @@ func (p *picture) nodesSVG() []string {
 				num(-nodeW/2.0-4), num(-nhf/2-4), nodeW+8, p.nh+8, op, an))
 		}
 		nd := p.nodes[n]
+		// the text lines: the interval, then prio and/or maxHi
 		ly, py, my := -2, 12, 12
 		if two {
 			ly, py, my = -9, 5, 18
@@ -599,6 +692,8 @@ func (p *picture) perFrame(draw func(i int, f frame) []string) []string {
 	return out
 }
 
+// stack returns the stack of every frame at (x, y): a header, then one
+// line per entry, each indented a little more.
 func (p *picture) stack(x, y int) []string {
 	return p.perFrame(func(i int, f frame) []string {
 		if len(f.Stack) == 0 {
@@ -612,6 +707,7 @@ func (p *picture) stack(x, y int) []string {
 	})
 }
 
+// results returns the labels of the result parts, above their roots.
 func (p *picture) results() []string {
 	return p.perFrame(func(i int, f frame) []string {
 		var els []string
@@ -626,6 +722,8 @@ func (p *picture) results() []string {
 	})
 }
 
+// legend returns the legend in one row from (x, y): a color box and
+// its text per entry.
 func (p *picture) legend(x, y int) []string {
 	var out []string
 	for _, l := range p.t.Legend {
@@ -637,6 +735,7 @@ func (p *picture) legend(x, y int) []string {
 	return out
 }
 
+// depth returns the largest y of any node in any frame.
 func (p *picture) depth() int {
 	d := 0.0
 	for _, q := range p.pos {
@@ -647,6 +746,7 @@ func (p *picture) depth() int {
 	return int(d)
 }
 
+// right returns the right edge of the rightmost node in any frame.
 func (p *picture) right() float64 {
 	r := 0.0
 	for _, q := range p.pos {
@@ -657,6 +757,7 @@ func (p *picture) right() float64 {
 	return r + nodeW/2.0
 }
 
+// maxStack returns the deepest stack of all frames.
 func (p *picture) maxStack() int {
 	m := 0
 	for _, f := range p.frames {
@@ -665,6 +766,8 @@ func (p *picture) maxStack() int {
 	return m
 }
 
+// svgDoc is doc for the algorithm pictures: their size is rounded to
+// whole pixels.
 func svgDoc(w, h float64, title string, body []string) string {
 	parts := []string{
 		fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s" role="img" aria-label="%s">`,
@@ -677,9 +780,13 @@ func svgDoc(w, h float64, title string, body []string) string {
 	return strings.Join(parts, "\n") + "\n"
 }
 
+// f0 formats x rounded to an integer.
 func f0(x float64) string { return strconv.FormatFloat(x, 'f', 0, 64) }
 
-// animation: treap, code panel, stack, caption.
+// animation returns the animation of trace t: the treap on the left,
+// the code panel on the right with a highlight that moves to the
+// running lines, the stack below the treap, then the legend and the
+// caption of the frame. code is the panel code from panelCode.
 func animation(t *trace, code []string) string {
 	p := newPicture(t, -1, 40, 96)
 	codeX := p.right() + 40
@@ -689,6 +796,8 @@ func animation(t *trace, code []string) string {
 		maxLen = max(maxLen, runes(l))
 	}
 	w := codeX + max(470, 22+7.6*float64(maxLen)+24)
+	// the stack below the deepest node; the height fits the code panel
+	// or the stack, whichever is lower, plus legend and caption
 	stackY := p.depth() + 70
 	stackH := 18 * (p.maxStack() + 1)
 	h := max(64+lineH*len(code)+20, stackY+stackH+20) + 70
@@ -701,6 +810,7 @@ func animation(t *trace, code []string) string {
 	y0 := 64
 	body = append(body, fmt.Sprintf(`<rect class="pn" x="%s" y="%d" width="%s" height="%d" rx="6"/>`,
 		num(codeX-10), y0-lineH-4, num(w-codeX), lineH*len(code)+16))
+	// the highlight: its y and height per frame cover the running lines
 	var ys, hs []string
 	for _, f := range p.frames {
 		a, b := findLines(code, f.Lines[0])
@@ -711,6 +821,7 @@ func animation(t *trace, code []string) string {
 	ha, han := p.anim("height", hs)
 	body = append(body, fmt.Sprintf(`<rect class="hl" x="%s" width="%s" rx="3"%s%s>%s%s</rect>`,
 		num(codeX-6), num(w-codeX-8), ya, ha, yan, han))
+	// line numbers right aligned, then the code
 	for i, l := range code {
 		body = append(body, fmt.Sprintf(`<text class="tmd" x="%s" y="%d" text-anchor="end">%d</text>`, num(codeX+12), y0+lineH*i, i+1))
 		body = append(body, fmt.Sprintf(`<text class="tm" x="%s" y="%d">%s</text>`, num(codeX+22), y0+lineH*i, esc(l)))
@@ -718,6 +829,7 @@ func animation(t *trace, code []string) string {
 
 	body = append(body, p.stack(20, stackY)...)
 	body = append(body, p.legend(20, h-52)...)
+	// the caption: one text per frame, with the step number
 	n := len(p.frames)
 	body = append(body, p.perFrame(func(i int, f frame) []string {
 		return []string{fmt.Sprintf(`<text class="t" x="20" y="%d">%d/%d  %s</text>`, h-22, i+1, n, esc(f.Caption))}
@@ -725,7 +837,9 @@ func animation(t *trace, code []string) string {
 	return svgDoc(w, float64(h), t.Title+", animated", body)
 }
 
-// stepPicture: frame i, the treap, the call stack and the legend.
+// stepPicture returns the picture of frame i for the step by step
+// section: the treap, the stack and the legend. The code and the
+// caption are left out; the page shows the code excerpt and the text.
 func stepPicture(t *trace, i int) string {
 	p := newPicture(t, i, 40, 60)
 	w := max(p.right()+30, 560)
@@ -740,7 +854,10 @@ func stepPicture(t *trace, i int) string {
 	return svgDoc(w, float64(h), fmt.Sprintf("%s, step %d of %d", t.Title, i+1, len(p.frames)), body)
 }
 
-// stepCode returns the code lines of a frame, "" for the signature.
+// stepCode returns the code excerpt of frame f for the step by step
+// section, dedented; "" for a frame on the signature, which needs no
+// excerpt. A case line alone says little, so the switch above it is
+// added, with "// ..." for the cases in between.
 func stepCode(code []string, f frame) string {
 	a, b := findLines(code, f.Lines[0])
 	if a == 0 {

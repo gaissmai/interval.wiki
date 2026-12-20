@@ -20,9 +20,11 @@ are written in Go and need nothing beyond the standard library.
   heading. `genwiki` stops if the number of blocks doesn't match the
   number of steps in the trace.
 
-The files of `genwiki`:
+The files of `genwiki` (`doc.go` describes in detail how they work
+together, also readable with `go doc -all` in `tools/genwiki`):
 
-- `main.go`: the order of work, the generated parts of the pages.
+- `main.go`: the order of work, the generated parts of the pages, the
+  file helpers.
 - `stepper.go`: an algorithm drawn from a trace, the animation with the
   code panel, and one picture per step.
 - `svg.go`: the style and small drawing helpers.

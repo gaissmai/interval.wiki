@@ -1,21 +1,37 @@
 package main
 
+// The shared base of all pictures: the CSS style, number formatting, the
+// SVG elements, a treap drawn by depth, and number lines. Nothing here
+// knows about traces or chapters.
+
 import (
-	"encoding/json"
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 )
 
-// The style follows the pictures of the BART wiki: GitHub colors, a
-// transparent background, and a dark variant via prefers-color-scheme.
-
+// The fonts of the style: the system UI font for text, a monospace font
+// for code.
 const (
 	sans = `-apple-system, "Segoe UI", Helvetica, Arial, sans-serif`
 	mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 )
 
+// style is the CSS block of every picture. It follows the pictures of the
+// wiki of github.com/gaissmai/bart: GitHub colors, a transparent
+// background, and a dark variant via prefers-color-scheme, so a picture
+// fits the light and the dark GitHub theme.
+//
+// The classes by prefix:
+//
+//	t*   text: .t normal, .ts small, .tx tiny, .tb bold, .tn node label,
+//	     .tac/.th/.tw/.tr bold in blue/green/yellow/red,
+//	     .tm code, .tmd line numbers
+//	ln*  lines: .ln edge, .lnd dashed, .lnf faint grid line
+//	ac*  outlines: .ac blue (the current node), .ach green
+//	bx*  boxes: .bx plain, .bxg dashed gray, .bxa blue, .bxh green,
+//	     .bxw yellow, .bxr red, .bxp purple
+//	hl   the highlight of code lines and query ranges, pn the code panel
 var style = `<style>
   .t   { font: 14px ` + sans + `; fill: #1f2328; }
   .ts  { font: 12px ` + sans + `; fill: #59636e; }
@@ -73,14 +89,17 @@ var style = `<style>
   }
 </style>`
 
-// esc escapes text for SVG: &, <, >, " and '.
+// esc escapes text for SVG: &, <, >, " and '. The entities are those of
+// Python's html.escape, which wrote the first version of the pictures, so
+// the output stayed byte for byte the same.
 func esc(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&#x27;").Replace(s)
 }
 
 // num formats a number for an attribute: an int as is, a float64 as the
 // shortest decimal that reads back exactly, with at least one digit after
-// the point, e.g. 27 and 27.0, 489.8.
+// the point, e.g. 27 and 27.0, 489.8. The type keeps the distinction
+// visible in the output: a size computed from floats stays 730.0.
 func num(v any) string {
 	switch x := v.(type) {
 	case int:
@@ -95,9 +114,13 @@ func num(v any) string {
 	panic(fmt.Sprintf("num: %T", v))
 }
 
+// f1 formats x with one digit after the point, the format of all
+// coordinates.
 func f1(x float64) string { return strconv.FormatFloat(x, 'f', 1, 64) }
 
-// doc is a complete SVG document.
+// doc returns a complete SVG document of size w×h: the title for screen
+// readers, the style, the body elements one per line. w and h are int or
+// float64, formatted by num.
 func doc(w, h any, title string, body []string) string {
 	parts := []string{
 		fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %s %s" width="%s" height="%s" role="img" aria-label="%s">`,
@@ -110,7 +133,9 @@ func doc(w, h any, title string, body []string) string {
 	return strings.Join(parts, "\n") + "\n"
 }
 
-// text: anchor "" is start.
+// text returns a text element at (x, y) with class cls; s is escaped.
+// anchor is "start" (or ""), "middle" or "end"; start is the SVG default
+// and is left out.
 func text(x, y float64, s, cls, anchor string) string {
 	a := ""
 	if anchor != "" && anchor != "start" {
@@ -119,37 +144,22 @@ func text(x, y float64, s, cls, anchor string) string {
 	return fmt.Sprintf(`<text class="%s" x="%s" y="%s"%s>%s</text>`, cls, f1(x), f1(y), a, esc(s))
 }
 
+// rect returns a rectangle with class cls and corner radius rx.
 func rect(x, y, w, h float64, cls string, rx int) string {
 	return fmt.Sprintf(`<rect class="%s" x="%s" y="%s" width="%s" height="%s" rx="%d"/>`, cls, f1(x), f1(y), f1(w), f1(h), rx)
 }
 
+// line returns a line from (x1, y1) to (x2, y2) with class cls; extra
+// is appended to the attributes as is.
 func line(x1, y1, x2, y2 float64, cls, extra string) string {
 	return fmt.Sprintf(`<line class="%s" x1="%s" y1="%s" x2="%s" y2="%s"%s/>`, cls, f1(x1), f1(y1), f1(x2), f1(y2), extra)
 }
 
-func save(path, content string) {
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		fatal(err)
-	}
-}
-
-func fatal(v ...any) {
-	fmt.Fprintln(os.Stderr, v...)
-	os.Exit(1)
-}
-
-func readJSON(path string, v any) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		fatal(err)
-	}
-	if err := json.Unmarshal(b, v); err != nil {
-		fatal(path, err)
-	}
-}
-
 // ---- treaps exported by wiki_test.go ----
 
+// tnode is a node of a treap as wiki_test.go exports it: the interval
+// [Lo, Hi], the priority, maxHi of the subtree, and the ids of the
+// children ("" for none). The id is "lo,hi".
 type tnode struct {
 	ID    string `json:"id"`
 	Lo    int    `json:"lo"`
@@ -160,6 +170,7 @@ type tnode struct {
 	Right string `json:"right"`
 }
 
+// treap is an exported treap: the id of the root and all nodes.
 type treap struct {
 	Root  string  `json:"root"`
 	Nodes []tnode `json:"nodes"` // in sort order
@@ -176,12 +187,17 @@ func (t treap) index() (map[string]*tnode, []string) {
 	return m, order
 }
 
+// label is the text in a node box: "lo–hi".
 func label(n *tnode) string { return fmt.Sprintf("%d–%d", n.Lo, n.Hi) }
 
+// xy is a position in the picture.
 type xy struct{ x, y float64 }
 
-// treapStyle: sub gives the small second line of a node, cls its box
-// class, edgeCls the class of an edge; all optional.
+// treapStyle says how drawTreap draws a treap. All fields are optional:
+// nw and nh are the size of a node box (default 58×34), sub gives the
+// small second line of a node (none if nil), cls the class of its box
+// (default bx), edgeCls the class of the edge from parent to child
+// (default ln).
 type treapStyle struct {
 	nw, nh  float64
 	sub     func(*tnode) string
@@ -189,8 +205,12 @@ type treapStyle struct {
 	edgeCls func(parent, child string) string
 }
 
-// drawTreap draws a treap, x by sort order, y by depth. It returns the
-// elements and the positions.
+// drawTreap draws the static treap below root: a node's x is x0 plus dx
+// times its index in order, its y is y0 plus dy times its depth. Nodes
+// in order but not below root are left out, so several versions of a
+// treap can share one x scale (see chapter9). It returns the elements,
+// all edges first so the boxes cover their ends, and the positions of
+// the nodes.
 func drawTreap(root string, nodes map[string]*tnode, order []string, x0, y0, dx, dy float64, st treapStyle) ([]string, map[string]xy) {
 	if st.nw == 0 {
 		st.nw = 58
@@ -198,6 +218,7 @@ func drawTreap(root string, nodes map[string]*tnode, order []string, x0, y0, dx,
 	if st.nh == 0 {
 		st.nh = 34
 	}
+	// the depth of every node below root
 	dep := map[string]int{}
 	var walk func(id string, d int)
 	walk = func(id string, d int) {
@@ -210,6 +231,7 @@ func drawTreap(root string, nodes map[string]*tnode, order []string, x0, y0, dx,
 	}
 	walk(root, 0)
 
+	// positions; ids keeps the sort order, as maps have none
 	pos := map[string]xy{}
 	var ids []string // drawn ids in sort order
 	for k, id := range order {
@@ -255,11 +277,15 @@ func drawTreap(root string, nodes map[string]*tnode, order []string, x0, y0, dx,
 
 // ---- number lines ----
 
-// axis is a horizontal axis from value v0 to v1, drawn from x0 to x1.
+// axis is a horizontal number line: the values v0 to v1 are drawn from
+// x0 to x1. The pictures of chapters 1 and 2 put interval bars above it.
 type axis struct{ x0, x1, v0, v1 float64 }
 
+// x returns the x coordinate of value v.
 func (a axis) x(v float64) float64 { return a.x0 + (a.x1-a.x0)*(v-a.v0)/(a.v1-a.v0) }
 
+// draw returns the axis line at height y with a tick and a label below
+// it for every value in ticks; format gives the label of a value.
 func (a axis) draw(y float64, ticks []int, format func(int) string) []string {
 	out := []string{line(a.x0, y, a.x1, y, "ln", "")}
 	for _, v := range ticks {
@@ -270,8 +296,9 @@ func (a axis) draw(y float64, ticks []int, format func(int) string) []string {
 	return out
 }
 
-// bar is a bar for the inclusive interval [lo, hi], it reaches to the end
-// of the unit hi.
+// bar returns a bar of height h centered at y for the inclusive interval
+// [lo, hi]: it reaches to the end of the unit hi, so [5, 5] has width one
+// unit. A bar is at least 3 pixels wide, to stay visible.
 func (a axis) bar(lo, hi int, y, h float64, cls string) []string {
 	x1, x2 := a.x(float64(lo)), a.x(float64(hi+1))
 	return []string{rect(x1, y-h/2, max(x2-x1, 3), h, cls, 4)}

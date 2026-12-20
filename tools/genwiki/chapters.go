@@ -1,6 +1,19 @@
 package main
 
-// The static pictures of chapters 1 to 5 and 9.
+// The static pictures of chapters 1 to 5 and 9: everything that is not
+// the run of an algorithm. Each picture is one function that builds a
+// list of SVG elements with the helpers of svg.go and saves it under
+// images/. The pictures of the treaps are drawn from example.json, the
+// treap that wiki_test.go builds with the real insert, so they always
+// show what the code does; the number lines of chapters 1 and 2 show
+// fixed examples from the text.
+//
+//	chapter 1  Ranges-Not-Prefixes.md   ranges-vs-prefixes, range-as-prefixes, questions
+//	chapter 2  Sorting-Intervals.md     sort-order, lookup-nested, lookup-overlap
+//	chapter 3  Search-Trees-and-...md   bst, bst-sorted
+//	chapter 4  Treaps.md                treap-plane, treap-example
+//	chapter 5  Augmentation.md          maxhi-example, maxhi-prune, node-layout
+//	chapter 9  Persistence-and-...md    persist-insert
 
 import (
 	"fmt"
@@ -9,8 +22,11 @@ import (
 	"strconv"
 )
 
+// fl is short for float64; the pictures convert int coordinates a lot.
 type fl = float64
 
+// loadTreap reads an exported treap and returns its root, the nodes by
+// id, and the ids in sort order.
 func loadTreap(path string) (string, map[string]*tnode, []string) {
 	var t treap
 	readJSON(path, &t)
@@ -18,10 +34,10 @@ func loadTreap(path string) (string, map[string]*tnode, []string) {
 	return t.Root, nodes, order
 }
 
+// ticks lists the tick values of an axis.
 func ticks(vs ...int) []int { return vs }
 
-// ---- chapters 1 to 4 ----
-
+// chapters1to4 draws all pictures of chapters 1 to 4.
 func chapters1to4(example string) {
 	root, nodes, order := loadTreap(example)
 	rangesVsPrefixes()
@@ -32,8 +48,11 @@ func chapters1to4(example string) {
 	chapter4(root, nodes, order)
 }
 
+// out returns the path of picture name in the image directory.
 func out(name string) string { return filepath.Join(images, name) }
 
+// tenNet is the tick label of an address in 10.0.0.0/24; the end of the
+// axis, 256, stays unlabeled.
 func tenNet(v int) string {
 	if v < 256 {
 		return fmt.Sprintf("10.0.0.%d", v)
@@ -41,11 +60,15 @@ func tenNet(v int) string {
 	return ""
 }
 
+// bar is one labeled interval bar of a number line.
 type bar struct {
 	lo, hi   int
 	cls, lab string
 }
 
+// ---- chapter 1 ----
+
+// rangesVsPrefixes draws prefixes that nest above ranges that overlap.
 func rangesVsPrefixes() {
 	ax := axis{150, 700, 0, 256}
 	b := []string{text(20, 30, "Prefixes nest", "tb", "")}
@@ -80,6 +103,8 @@ func rangesVsPrefixes() {
 	save(out("ranges-vs-prefixes.svg"), doc(760, y+62, "Prefixes nest, ranges overlap", b))
 }
 
+// rangeAsPrefixes draws the range 10.0.0.6–10.0.0.99 and the six
+// prefixes it splits into.
 func rangeAsPrefixes() {
 	ax := axis{170, 720, 0, 104}
 	b := []string{text(20, 30, "The range 10.0.0.6–10.0.0.99 as prefixes", "tb", "")}
@@ -104,6 +129,9 @@ func rangeAsPrefixes() {
 	save(out("range-as-prefixes.svg"), doc(760, y+62, "A range split into six prefixes", b))
 }
 
+// questions draws the relations of intervals to a query q = [40, 60]:
+// superset, subset, overlapping, before and after. The column of q is
+// highlighted behind the bars.
 func questions() {
 	ax := axis{180, 700, 0, 100}
 	b := []string{text(20, 30, "The questions for a query q = [40, 60]", "tb", "")}
@@ -140,8 +168,10 @@ func questions() {
 
 // ---- chapter 2 ----
 
+// ival is an interval of a number line.
 type ival struct{ lo, hi int }
 
+// sortOrder draws the example intervals in sort order, numbered.
 func sortOrder(nodes map[string]*tnode, order []string) {
 	ax := axis{150, 700, 0, 100}
 	b := []string{text(20, 30, "The example intervals in sort order: lo ascending, hi descending", "tb", "")}
@@ -158,7 +188,10 @@ func sortOrder(nodes map[string]*tnode, order []string) {
 	save(out("sort-order.svg"), doc(760, y+60, "The example intervals in sort order", b))
 }
 
-// covering: items in sort order, the covering ones highlighted.
+// covering draws items, intervals in sort order, against a query q. The
+// intervals that cover q are blue; the first is tagged as the answer of
+// LookupOuter, the last, in green, as the answer of Lookup. A tag goes
+// right of its bar, or inside the bar if there is no room.
 func covering(name, title string, items []ival, q ival, note string) {
 	ax := axis{150, 700, 0, 100}
 	b := []string{text(20, 30, title, "tb", "")}
@@ -204,6 +237,9 @@ func covering(name, title string, items []ival, q ival, note string) {
 	save(out(name+".svg"), doc(760, y+60, title, b))
 }
 
+// chapter2 draws the sort order and the two lookup pictures: nested
+// intervals from the example, and two overlapping intervals where the
+// last covering one is not the shortest.
 func chapter2(nodes map[string]*tnode, order []string) {
 	sortOrder(nodes, order)
 	var ex []ival
@@ -219,7 +255,7 @@ func chapter2(nodes map[string]*tnode, order []string) {
 
 // ---- chapter 3 ----
 
-// cmpIval compares by sort order: lo ascending, hi descending.
+// cmpIval compares [lo1, hi1] and [lo2, hi2] in sort order: < 0, 0 or > 0.
 func cmpIval(lo1, hi1, lo2, hi2 int) int {
 	switch {
 	case lo1 != lo2:
@@ -229,6 +265,9 @@ func cmpIval(lo1, hi1, lo2, hi2 int) int {
 	}
 }
 
+// chapter3 draws the example keys as a balanced search tree with the
+// path of a search for [45, 95], and as the list that sorted inserts
+// make of an unbalanced tree.
 func chapter3(nodes map[string]*tnode, order []string) {
 	// a perfectly balanced search tree over the ids in sort order
 	nd := map[string]*tnode{}
@@ -314,6 +353,9 @@ func chapter3(nodes map[string]*tnode, order []string) {
 
 // ---- chapter 4 ----
 
+// chapter4 draws the example treap twice: in the plane of sort order
+// and priority, where the heap order is visible as height, and as a
+// tree with the priorities in the boxes.
 func chapter4(root string, nodes map[string]*tnode, order []string) {
 	// the treap in the plane: x = sort order, y = priority
 	const W, H, X0, DX = 760, 470, 110, 74
@@ -369,6 +411,8 @@ func chapter4(root string, nodes map[string]*tnode, order []string) {
 
 // ---- chapter 5 ----
 
+// chapter5 draws the example treap with maxHi, the subtrees that maxHi
+// lets a query skip, and the memory layout of a node.
 func chapter5(example string) {
 	root, nodes, order := loadTreap(example)
 	maxhi := func(n *tnode) string { return fmt.Sprintf("maxHi %d", n.MaxHi) }
@@ -458,6 +502,10 @@ func chapter5(example string) {
 
 // ---- chapter 9 ----
 
+// chapter9 draws a persistent insert: the old version above the new
+// one, both on the x scale of the new one. The colors in the new version
+// say which nodes were copied, which is new, and which are shared with
+// the old version.
 func chapter9(persist string) {
 	var d struct {
 		Kind map[string]string `json:"kind"`

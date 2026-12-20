@@ -1,26 +1,20 @@
-// Command genwiki generates the pictures of the interval wiki and the
-// generated parts of its pages.
-//
-//	go run ./tools/genwiki /tmp/wiki ../interval .
-//
-// The first argument is the directory with the JSON files of wiki_test.go,
-// the second a checkout of interval, the third the wiki repository.
-//
-// The generated parts of a page are between the lines
-// <!-- BEGIN generated: NAME --> and <!-- END generated: NAME -->, the
-// rest of the page is written by hand. The texts of the steps are in
-// tools/steps/FN.md, one block per step, separated by lines with %%.
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
+// The directories from the command line, and the image directory of the
+// wiki. They are set once in main and read by all generators.
 var data, src, wiki, images string
 
+// main runs all generators. Each call names the function of interval,
+// the Go file it lives in, and the page that shows it. The generators
+// are independent of each other; the order only groups them by page.
 func main() {
 	if len(os.Args) != 4 {
 		fatal("usage: genwiki JSONDIR INTERVALDIR WIKIDIR")
@@ -28,34 +22,41 @@ func main() {
 	data, src, wiki = os.Args[1], os.Args[2], os.Args[3]
 	images = filepath.Join(wiki, "images")
 
+	// chapter 6: split and join step by step, the functions built on them
 	algorithm("split", "write.go", "Split-and-Join.md")
 	algorithm("join", "write.go", "Split-and-Join.md")
 	for _, fn := range []string{"insert", "remove", "union"} {
 		codeBlock(fn, "write.go", "Split-and-Join.md")
 	}
 
+	// chapter 5
 	codeBlock("recalc", "node.go", "Augmentation.md")
 
+	// chapter 8
 	algorithm("build", "write.go", "Building-in-Linear-Time.md")
 	codeBlock("New", "tree.go", "Building-in-Linear-Time.md")
 
+	// chapter 9
 	codeBlock("writable", "write.go", "Persistence-and-Transactions.md")
 
+	// chapter 10: the output of dump, exported as one JSON string
 	var dump string
 	readJSON(filepath.Join(data, "dump.json"), &dump)
 	replaceBlock("Testing-a-Treap.md", "dump output", "```text\n"+strings.TrimRight(dump, " \t\n\r")+"\n```")
 
+	// chapter 7
 	algorithm("lookup", "query.go", "Queries-Step-by-Step.md")
 	for _, fn := range []string{"lookupOuter", "overlaps", "supersets"} {
 		codeBlock(fn, "query.go", "Queries-Step-by-Step.md")
 	}
 
-	// the pictures of chapters 1 to 4, 5 and 9
+	// the static pictures, drawn from the example treap and the persistent insert
 	chapters1to4(filepath.Join(data, "example.json"))
 	chapter5(filepath.Join(data, "example.json"))
 	chapter9(filepath.Join(data, "persist.json"))
 }
 
+// readFile returns the content of a file; it stops the program on error.
 func readFile(path string) string {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -64,6 +65,9 @@ func readFile(path string) string {
 	return string(b)
 }
 
+// replaceBlock replaces the generated part NAME of a wiki page with
+// content. Everything outside the markers stays as it is; the part
+// always ends with exactly one newline before the END marker.
 func replaceBlock(page, name, content string) {
 	path := filepath.Join(wiki, page)
 	text := readFile(path)
@@ -76,6 +80,16 @@ func replaceBlock(page, name, content string) {
 	save(path, text)
 }
 
+// algorithm generates everything for one traced function fn of gofile:
+//
+//   - images/FN.svg, the animation with the code panel;
+//   - images/FN-step-NN.svg, one picture per frame;
+//   - the part "FN steps" of page: per step a heading, the picture, the
+//     code excerpt that runs in this step, and the text from steps/FN.md;
+//   - the part "FN code" of page: the full source with its doc comment.
+//
+// The number of text blocks in steps/FN.md must match the number of
+// frames, so a changed trace can't silently mismatch the texts.
 func algorithm(fn, gofile, page string) {
 	t := loadTrace(filepath.Join(data, fn+".json"))
 	full := funcSource(filepath.Join(src, gofile), fn)
@@ -92,6 +106,7 @@ func algorithm(fn, gofile, page string) {
 	for i, f := range t.Frames {
 		name := fmt.Sprintf("%s-step-%02d.svg", fn, i+1)
 		save(filepath.Join(images, name), stepPicture(t, i))
+		// the first line of a block is the heading, the rest the text
 		head, body, _ := strings.Cut(strings.TrimSpace(texts[i]), "\n")
 		md = append(md, fmt.Sprintf("### Step %d: %s\n", i+1, strings.TrimSpace(head)))
 		md = append(md, fmt.Sprintf("![%s, step %d](images/%s)\n", fn, i+1, name))
@@ -104,7 +119,38 @@ func algorithm(fn, gofile, page string) {
 	replaceBlock(page, fn+" code", "```go\n"+strings.Join(full, "\n")+"\n```")
 }
 
+// codeBlock fills the part "FN code" of page with the full source of
+// function fn from gofile, for functions shown without a trace.
 func codeBlock(fn, gofile, page string) {
 	full := funcSource(filepath.Join(src, gofile), fn)
 	replaceBlock(page, fn+" code", "```go\n"+strings.Join(full, "\n")+"\n```")
+}
+
+// ---- file helpers ----
+//
+// genwiki is a generator run by hand: any error stops it at once with a
+// message, there is nothing to recover.
+
+// save writes content to path.
+func save(path, content string) {
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		fatal(err)
+	}
+}
+
+// fatal prints v to stderr and exits with status 1.
+func fatal(v ...any) {
+	fmt.Fprintln(os.Stderr, v...)
+	os.Exit(1)
+}
+
+// readJSON decodes the JSON file at path into v.
+func readJSON(path string, v any) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		fatal(err)
+	}
+	if err := json.Unmarshal(b, v); err != nil {
+		fatal(path, err)
+	}
 }
