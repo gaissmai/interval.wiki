@@ -24,7 +24,7 @@ b = [text(20, 30, "A persistent insert of [60, 65] copies one path", "tb")]
 
 b.append(text(20, 62, "old version", "ts"))
 els, _ = draw_treap(r_old, n_old, [i for i in o_new if i in n_old], X0, 90, DX, 58, nw=52,
-                    cls=lambda i: "bx")
+                    sub=lambda n: f'prio {n["prio"]}', cls=lambda i: "bx")
 b += els
 
 Y1 = 90 + 58 * 4 + 50
@@ -35,7 +35,7 @@ def cls(i):
     return {"copy": "bxa", "new": "bxh", "shared": "bxg"}.get(kind.get(i, "shared"), "bxg")
 
 
-els, _ = draw_treap(r_new, n_new, o_new, X0, Y1, DX, 58, nw=52, cls=cls)
+els, _ = draw_treap(r_new, n_new, o_new, X0, Y1, DX, 58, nw=52, sub=lambda n: f'prio {n["prio"]}', cls=cls)
 b += els
 y = Y1 + 58 * 5 + 10
 for c, lab in (("bxa", "copied: the path of the insert"), ("bxh", "the new node"),

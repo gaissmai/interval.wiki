@@ -386,7 +386,7 @@ func TestWikiJoin(t *testing.T) {
 			rest = append(rest, n)
 		}
 	}
-	tr := &wkTracer{fn: "join", all: rest, color: map[string]string{}}
+	tr := &wkTracer{fn: "join", show: []string{"prio", "maxhi"}, all: rest, color: map[string]string{}}
 	tr.paint(l, "before")
 	tr.paint(r, "after")
 	tr.snap(fmt.Sprintf("join a = %s and b = %s, all of a sorts before all of b", wkKey(l), wkKey(r)), "func join", l, r)
